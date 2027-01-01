@@ -140,9 +140,11 @@ HostWindow::HostWindow(HostConfig& config, const HostLaunchOptions& opts)
           [this](int code, QProcess::ExitStatus status) {
             const bool shutDown = status == QProcess::NormalExit && code == QLatin1Char('H');
             const bool restart = status == QProcess::NormalExit && code == QLatin1Char('R');
+            const bool signalled = status == QProcess::CrashExit;
             appendLog(shutDown ? ILTR("宿主：macOS 已关机")
                                : restart ? ILTR("宿主：macOS 正在重启")
-                                         : ILTR("宿主：内核退出（状态 %1，类型 %2）").arg(code).arg(static_cast<int>(status)));
+                                         : signalled ? ILTR("宿主：内核被信号 %1 终止").arg(code)
+                                                     : ILTR("宿主：内核退出（状态 %1，类型 %2）").arg(code).arg(static_cast<int>(status)));
             link_->stop();
             clipboard_->stop();
             view_->clear();
@@ -155,7 +157,8 @@ HostWindow::HostWindow(HostConfig& config, const HostLaunchOptions& opts)
               QTimer::singleShot(150, this, &HostWindow::startSystem);
             } else {
               homeStateLabel_->setText(shutDown ? ILTR("macOS 已关机 · 随时可以重新启动")
-                                                : ILTR("macOS 已停止（退出码 %1）· 可重新启动").arg(code));
+                                                : signalled ? ILTR("macOS 被信号 %1 终止 · 可重新启动").arg(code)
+                                                            : ILTR("macOS 已停止（退出码 %1）· 可重新启动").arg(code));
               stack_->setCurrentWidget(homePage_);
               updateViewInputOptions();
             }

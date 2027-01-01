@@ -2495,6 +2495,10 @@ DisplayModes g_modes;
 ScanoutCapture g_scanout;
 std::atomic<bool> g_pipe_active{false};
 std::mutex g_present_mutex;  // one submitter stages and publishes a frame at a time
+// --log frames: per-second display pipe present timing: the surface lock wait (GPU completion
+// and download) against the stable-copy stage.
+std::atomic<uint64_t> g_pipe_since_us{0}, g_pipe_lock_us{0}, g_pipe_stage_us{0};
+std::atomic<uint32_t> g_pipe_frames{0};
 constexpr uint32_t kFbCursorMemory = 100, kFbVramMemory = 110;
 
 // ---- the display pipe: the accelerator's user client type 4 ----------------------------------
@@ -2544,6 +2548,7 @@ bool fb_lock(hostlink::Picture* out) {
 void fb_unlock() { g_scan_mutex.unlock(); }
 
 void pipe_present(uint32_t surface) {
+  const uint64_t t0 = frames_now_ns() / 1000;
   iosurface::Props p{};
   void* base = nullptr;
   if (!iosurface::hold(surface, &p, &base)) {
@@ -2552,6 +2557,7 @@ void pipe_present(uint32_t surface) {
   }
   // What the GPU drew reaches the surface's pixels in the RAM through a lock of the surface.
   gpu::surface_lock(surface, true);
+  const uint64_t t1 = frames_now_ns() / 1000;
   std::lock_guard<std::mutex> present(g_present_mutex);
   // macOS reuses the surface as soon as the transaction is reported complete, so keep a
   // stable copy of what was presented: the panel link reads that copy, never the surface.
@@ -2569,11 +2575,31 @@ void pipe_present(uint32_t surface) {
     g_pipe_base = static_cast<const uint8_t*>(base);
     g_pipe_rgba16f = frame.rgba16f;
   }
+  const uint64_t t2 = frames_now_ns() / 1000;
   g_pipe_active.store(true, std::memory_order_release);
   hostlink::set_scanout(fb_lock, fb_unlock);
   hostlink::start();
   hostlink::changed();
   if (old) iosurface::unhold(old);
+  if (log_on(Log::kFrames)) {
+    uint64_t since = g_pipe_since_us.load(std::memory_order_relaxed);
+    if (!since) {
+      g_pipe_since_us.store(t2, std::memory_order_relaxed);
+      since = t2;
+    }
+    g_pipe_frames.fetch_add(1, std::memory_order_relaxed);
+    g_pipe_lock_us.fetch_add(t1 - t0, std::memory_order_relaxed);
+    g_pipe_stage_us.fetch_add(t2 - t1, std::memory_order_relaxed);
+    if (t2 - since >= 1000000) {
+      const uint32_t n = g_pipe_frames.exchange(0, std::memory_order_relaxed);
+      const uint64_t lock = g_pipe_lock_us.exchange(0, std::memory_order_relaxed);
+      const uint64_t stage = g_pipe_stage_us.exchange(0, std::memory_order_relaxed);
+      g_pipe_since_us.store(t2, std::memory_order_relaxed);
+      if (n)
+        logf("display pipe: %u presents in %llu ms; lock %.1f ms, stage %.1f ms each", n,
+             (unsigned long long)((t2 - since) / 1000), lock / 1000.0 / n, stage / 1000.0 / n);
+    }
+  }
 }
 
 // IOKit's asynchronous completion notification, as XNU's IOUserClient::_sendAsyncResult64 sends
