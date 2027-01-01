@@ -5,7 +5,7 @@
 
 相关文档：仓库根 [README.md](../README.md)（项目总览与快速开始）、[CONTRIBUTING.md](../CONTRIBUTING.md)
 （贡献流程与代码规范）、[THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)（第三方许可）；
-本目录 `docs/架构说明.md`（组件、协议与数据流）、`docs/根因收口与契约化方案.md`（修复判类、根因结论与契约化整改方案）、`docs/Git工作流规范.md`（Issue → 分支 → PR → Squash 合并 → 发布的推进规范）。
+本目录 `docs/架构说明.md`（组件、协议与数据流）、`docs/根因收口与契约化方案.md`（修复判类、根因结论与契约化整改方案）、`docs/工程意识与教训.md`（工程准则、已核实的教训台账与对外扩展缺口）、`docs/Git工作流规范.md`（Issue → 分支 → PR → Squash 合并 → 发布的推进规范）。
 
 ## 目录职责
 
@@ -18,7 +18,7 @@
 | `.gpu-work/src/`、`dl/` | GPU 栈上游源码与离线下载缓存（reims-vgpu / metal2vulkan），用于离线重建 `gpu-host` | 否（离线重建需要） |
 | `.gpu-work/symcache.py`、`symroot/` | 访客系统符号解析工具与符号库（排查 macOS 内部行为用） | 否（开发工具） |
 | `tests/` | 自动化验收脚本（`verify_release.py`、`check_hygiene.py`）与验收报告 | 否 |
-| `docs/` | 版本路线、发行说明、使用说明、兼容性矩阵、根因收口与契约化方案、Git 工作流规范、界面截图 | 否 |
+| `docs/` | 版本路线、发行说明、使用说明、兼容性矩阵、根因收口与契约化方案、工程意识与教训、Git 工作流规范、界面截图 | 否 |
 | `scripts/` | 辅助脚本（如 `fetch_pkg.py`） | 否 |
 | `.packaging-work/` | 打包暂存目录 | 是（打包脚本自动重建，用完即清） |
 
