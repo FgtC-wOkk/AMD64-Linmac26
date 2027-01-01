@@ -6,7 +6,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-VERSION = "00.10"
+VERSION = "00.11"
 PRODUCT_NAME = "iLinuxAMD"
 PACKAGE_NAME = "ilinuxamd"
 DESKTOP_ID = "org.ilinuxamd.App"

@@ -3,8 +3,9 @@
 iLinuxAMD 的宿主窗口、首次设置向导、设置对话框与 macOS 屏幕显示，统一使用 **Qt 官方
 PySide6 + Qt Widgets + Fusion** 实现。整套外观由应用自己掌控：一份固定 `QPalette`、一份
 全局 QSS、一套打进 Qt 资源的 SVG 图标和全布局管理器排版；不依赖桌面环境主题，在各 Linux
-发行版上呈现同一套界面。本目录与现有 C++ 宿主（`../ilinuxamd/`）在迁移期并存，C++ 宿主
-仍是当前 DEB 的默认入口，功能对齐后切换构建与打包。
+发行版上呈现同一套界面。本目录自 v00.11 起是 DEB 的默认入口（`/usr/bin/ilinuxamd` 启动脚本
+加载 `/usr/lib/ilinuxamd/ilinuxamd_py/`）；旧 C++ 宿主（`../ilinuxamd/`、`../shell/`）保留为
+默认不构建的参考实现（CMake 选项默认 OFF）。
 
 ## 设计约定（改界面只改这几处）
 
@@ -24,11 +25,11 @@ PySide6 + Qt Widgets + Fusion** 实现。整套外观由应用自己掌控：一
 | `app.py` / `__main__.py` | 入口与命令行，兼容 C++ 宿主的全部测试/诊断选项（`--edition-info`、`--network-check`、`--no-start`、`--guide-step`、`--open-settings`、`--settings-page`、`--grab`、`--grab-delay`、`--shot`、`--quit-after`、`--root`、`--panel`、`--port`、`--kernel`、`--libexec`、`--stub-demo`）。 |
 | `main_window.py` | 主窗口：主页（启动/设置/向导入口与状态）、屏幕页（画面 + 顶部控制拉柄）、生命周期与窗口自适应。 |
 | `panel_link.py` | `IDFB/IDPW` 面板链路（Python socket + `QtCore.QSocketNotifier`，不依赖 QtNetwork）与 `ScreenView`（保持宽高比绘制、指针/键盘/滚轮注入、焦点离开释放按键）。 |
-| `engine.py` | 查找 `ikernel` / `gpu-host` 并启动：独立进程组、`@ilinuxamd-gpu-<pid>` 抽象套接字、日志写入 `<data>/logs/kernel-boot.log`、退出时整组终止。 |
+| `engine.py` | 查找 `ikernel` / `gpu-host` 并启动：独立进程组、`@ilinuxamd-gpu-<pid>` 抽象套接字、日志写入 `<data>/logs/kernel-boot.log`；停止/内核退出后按 `/proc/<pid>/exe` 清理各自 `setsid()` 的访客子进程（启动前只清孤儿，不误杀并行实例）。 |
 | `setup_guide.py` | 首次设置向导 6 步：欢迎 → 设备检查 → 图形（GPU 开关）→ 后台运行 → macOS 26 固件（导入/下载/校验/准备系统，带进度）→ 首次启动。 |
 | `settings_dialog.py` | 设置对话框 9 页（含侧栏搜索过滤）：设备、显示与图形、导航与输入、应用与文件、存储与数据、语言、硬件与权限、反馈与诊断、关于与更新。 |
 | `system_components.py` | 准备根辅助：`ensure_gpu_bundle`（复制访客 Metal 插件到 `Library/GPUBundles` 并写 `user.com.apple.rootless` xattr）、`ensure_app_components`（App cryptex 补全、Applications 模板、`fwprep intel -fix/-dock/-launchd`）、`apply_guest_locale`（写入中英文 `GlobalPreferences`）。 |
-| `firmware.py` | macOS 26.7.3（25G342）安装包常量、大小与 SHA-256 校验、`ImportThread` 导入、`DownloadThread` 在线下载（调用 `scripts/fetch_pkg.py` 多连接续传后校验）。 |
+| `firmware.py` | macOS 26.7.3（25G342）安装包常量、大小与 SHA-256 校验、`ImportThread` 导入、`DownloadThread` 在线下载（`fetch_script()` 优先取包内 `scripts/fetch_pkg.py`，其次源码树 `工程区域/scripts/fetch_pkg.py`，多连接续传后校验）。 |
 | `clipboard_share.py` | 通过访客 `Library/Caches/Apfelkern` 的 `to-guest`/`to-host` 文件同步文本剪贴板（与访客会话剪贴板循环对应）。 |
 | `network_check.py` | 接口 / DNS / HTTPS 诊断（`ip`、`socket.getaddrinfo`、`curl`），输出格式与 C++ 版一致。 |
 | `edition.py` | 版本、产品标识、默认路径与中英文文案助手 `tr()`。 |
@@ -60,13 +61,18 @@ python3 -m ilinuxamd_py --network-check
 
 ## 已实现与待对齐
 
-已实现：外观主题系统（深/浅）、主页、设置 9 页（含搜索过滤）、设置向导 6 步、面板链路与画面显示、
-指针/键盘/滚轮注入、内核与 gpu-host 启动/停止/重启、标准配置文件兼容、网络诊断、命令行契约、
-qrc 图标、在线固件下载（多连接续传）与 SHA-256 校验、本地固件导入、首次准备流程（`fwprep intel
--root … -session … <pkg>`，解析 `step`/`progress` 并显示阶段与进度）、GPU bundle 同步与 rootless
-xattr、App cryptex/Applications 补全与 `fwprep -fix/-dock/-launchd`、访客语言写入、文本剪贴板
-共享、共享文件夹挂载参数（`--share <dir> /Users/darwin/Desktop/Shared`）、拖入文件到画面
-（`.dmg/.xip` 调 `fwprep app -root <root> <image>` 安装，失败或其他文件复制到访客桌面并自动避让重名）。
+已实现（v00.11 默认宿主）：外观主题系统（深/浅）、主页、设置 9 页（含搜索过滤）、设置向导 6 步、
+面板链路与画面显示、指针/键盘/滚轮/触摸注入、内核与 gpu-host 启动/停止/重启（退出清理访客子进程）、
+标准配置文件兼容、网络诊断、命令行契约、qrc 图标、在线固件下载（多连接续传）与 SHA-256 校验、
+本地固件导入、首次准备流程（`fwprep intel -root … -session … <pkg>`，解析 `step`/`progress` 并显示
+阶段与进度）、GPU bundle 同步与 rootless xattr、App cryptex/Applications 补全与
+`fwprep -fix/-dock/-launchd`、访客语言写入、文本剪贴板共享、共享文件夹挂载参数
+（`--share <dir> /Users/darwin/Desktop/Shared`）、拖入文件到画面（`.dmg/.xip` 调
+`fwprep app -root <root> <image>` 安装，失败或其他文件复制到访客桌面并自动避让重名）。
 
-尚未迁移：构建与打包入口切换（`一键构建.sh`/`build_deb.py` 目前仍打包 C++ 宿主；切换时需处理 DEB
-对 PySide6 的依赖或自带 Qt 库，并让 `verify_release.py` 的画面/截图检查针对新界面更新）。
+构建与打包：`一键构建.sh` 第 1 步只构建 `ikernel-stub` 并重编 `resources.rcc`；`build_deb.py`
+把本目录复制到 `/usr/lib/ilinuxamd/ilinuxamd_py/`（另携带 `scripts/fetch_pkg.py`），写入
+`/usr/bin/ilinuxamd` 启动脚本（设置 `ILINUXAMD_LIBEXEC`/`ILINUXAMD_GPU_BUNDLE`/`PYTHONPATH` 后
+`exec python3 -m ilinuxamd_py`），并在 `Depends` 声明 `python3-pyside6.qtcore/qtgui/qtwidgets (>= 6.4)`、
+`qt6-svg-plugins`、`qt6-wayland`。`verify_release.py` 从交付 DEB 验证入口脚本、界面包、截图、
+真实启动与退出无残留（21 项）。

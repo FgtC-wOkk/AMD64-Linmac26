@@ -63,16 +63,16 @@ sh 工程区域/engine/apfelkern/scripts/test-guest.sh
 
 ### C++ / Qt（宿主与内核）
 
-- 宿主代码遵循 Qt6 Widgets 与现有 MD3 组件结构（`ilinuxamd/Md3.*`、`HostWindow.*`、
-  `MacSettingsDialog.*`、`SetupGuide.*`）；不得使用高于声明依赖下限的 Qt API（Qt 6.4 起，
-  必要时用 `#if QT_VERSION`）。
+- 默认宿主是 `ilinuxamd_py/` 的 PySide6 界面（规范见下一小节）；旧 C++ 宿主（`ilinuxamd/`、
+  `shell/`）为默认不构建的参考实现（CMake 选项 `BUILD_ILINUXAMD`/`BUILD_LEGACY_APFELKERN`
+  默认 OFF），修改它时保持可编译、API 不高于 Qt 6.4（必要时用 `#if QT_VERSION`）。
 - 内核位于 `kernel/`，直接与 iDroid 上游同构：新增 x86_64 代码优先放新文件
   （`kernel/arch/x86_64/` 等）；修改来自 iDroid 的文件要小，并用 `Apfelkern:` 开头注释说明。
 - 端口/协议保持兼容：面板链路（`kernel/hostlink.cpp`、`IDFB/IDPR/IDKY/...`）与
   `kernel/gpu_link.h` 只能追加，不改变既有格式语义。
 - 编译新增代码零告警；不要留下调试日志（调试输出用 `--log missing,frames,...` 掩码门控）。
 
-### PySide6 宿主界面（`ilinuxamd_py/`，与 C++ 宿主并存迁移中）
+### PySide6 宿主界面（`ilinuxamd_py/`，默认宿主）
 
 - **外观只改一处**：配色、圆角、QSS 与固定 `QPalette` 集中在 `ilinuxamd_py/theme.py`；页面里不要散写
   `setStyleSheet`，统一使用 `widgets.py` 的 `Card`/`Row`/`ScrollPage`/`button` 等控件。
@@ -83,9 +83,13 @@ sh 工程区域/engine/apfelkern/scripts/test-guest.sh
   代码里用 `icons.icon("name")` 取图标。
 - **运行**：`cd 工程区域/engine/apfelkern && python3 -m ilinuxamd_py --no-start`；仅依赖 PySide6 的
   QtCore/QtGui/QtWidgets 与 Qt 的 SVG 插件，不依赖 QtNetwork。
-- **命令行契约**与 C++ `main.cpp` 一致（`--edition-info`、`--network-check`、`--no-start`、
+- **命令行契约**与旧 C++ `main.cpp` 保持兼容（`--edition-info`、`--network-check`、`--no-start`、
   `--guide-step N`、`--open-settings --settings-page PAGE`、`--grab FILE --grab-delay MS`、
-  `--shot FILE@SEC`、`--quit-after SEC`），新增或调整参数时两边同步。
+  `--shot FILE@SEC`、`--quit-after SEC`），新增或调整参数时同步 `ilinuxamd/main.cpp` 与
+  `verify_release.py`。
+- **打包**：`build_deb.py` 把本目录安装到 `/usr/lib/ilinuxamd/ilinuxamd_py/`（并随包携带
+  `scripts/fetch_pkg.py`）、生成 `/usr/bin/ilinuxamd` 启动脚本；新增运行依赖时同步更新
+  `PY_RUNTIME_DEPENDS` 与《兼容性矩阵.md》。
 
 ### Go（`tools/fwprep/`）
 

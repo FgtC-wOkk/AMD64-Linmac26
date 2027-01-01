@@ -11,7 +11,7 @@
 
 | 路径 | 职责 | 可再生？ |
 | --- | --- | --- |
-| `engine/apfelkern/` | 引擎工作副本（ikernel / fwprep / apfelkern-session / Qt6 宿主前端），来源是 `源代码资产/` 的只读资产 | 否（源码） |
+| `engine/apfelkern/` | 引擎工作副本（ikernel / fwprep / apfelkern-session / PySide6 宿主前端 `ilinuxamd_py/`；旧 C++ 宿主 `ilinuxamd/` 为参考实现），来源是 `源代码资产/` 的只读资产 | 否（源码） |
 | `engine/apfelkern/build/` | 引擎与宿主端的 CMake/Ninja 构建树 | 是（可 `ninja -C build` 重建） |
 | `engine/gpu-host/` | GPU 宿主进程 `gpu-host`、着色器编译助手 `reims-vgpu-compile` 与第三方许可文本（发布用二进制，去调试符号） | 否（发布件） |
 | `engine/gpu-bundle/` | 访客侧 Metal 插件 `reims-graphics.bundle`（随 DEB 安装到系统目录） | 否（发布件） |
@@ -27,7 +27,10 @@
 1. **改引擎 / 宿主端**
    ```bash
    cd 工程区域/engine/apfelkern
-   ninja -C build          # 编译 ikernel、fwprep、会话组件、宿主端 ilinuxamd
+   ninja -C build --target ikernel-stub   # 宿主机上的 stub（宿主界面为纯 Python 的 ilinuxamd_py/，无需编译）
+   python3 ilinuxamd_py/build_resources.py  # 改过图标后重编 resources.rcc
+   # 完整引擎（NDK ikernel/p0probe、Go fwprep、会话）用：
+   bash ../../../工具链和资源文件必存档/构建与打包/一键构建.sh
    ```
 2. **改 GPU 栈（需要重建 gpu-host 时）**：使用 `工具链和资源文件必存档/工具链/` 里的离线
    Rust 工具链，从 `.gpu-work/src` 构建，产物复制到 `engine/gpu-host/bin/` 并去调试符号。

@@ -2,13 +2,13 @@
 
 在普通 Linux 桌面窗口里**原生运行 x86_64 macOS 26 用户态**的 iDroid 风格发行版。
 不是模拟器、不是网页桌面：引擎真实执行 macOS 26 的 x86_64 程序，通过 `ikernel`、`fwprep`、
-`apfelkern-session` 与 Qt6 窗口构成完整桌面，GPU 加速由 `gpu-host`（reims-vgpu + metal2vulkan）
+`apfelkern-session` 与 PySide6（Qt Widgets）宿主窗口构成完整桌面，GPU 加速由 `gpu-host`（reims-vgpu + metal2vulkan）
 提供。
 
 - 产品名：**iLinuxAMD**（包名 `ilinuxamd`，桌面/AppStream ID `org.ilinuxamd.App`）
-- 当前版本：**v00.10**（见 `工程区域/docs/版本路线与已知限制.md`）
+- 当前版本：**v00.11**（见 `工程区域/docs/版本路线与已知限制.md`）
 - 当前阶段：**第二阶段：开源合规与持续更新**（2027-01-01 起，见 `工程区域/docs/第二阶段规划.md` 与 `工程区域/docs/开发历程.md`）
-- 交付形态：单一应用 DEB（约 21 MB）+ 独立的 macOS 系统包文件 `InstallAssistant.pkg`（约 18.4 GB）
+- 交付形态：单一应用 DEB（约 20 MB）+ 独立的 macOS 系统包文件 `InstallAssistant.pkg`（约 18.4 GB）
 - 许可证：GPL-3.0-or-later（详见 [LICENSE](LICENSE) 与 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)）
 
 > 本项目不包含任何 Apple 固件、系统镜像或共享缓存。`InstallAssistant.pkg` 由用户自行从 Apple
@@ -18,7 +18,7 @@
 
 - **完整的 macOS 26 桌面**：菜单栏、程序坞（Dock）、访达、壁纸与 Liquid Glass 玻璃效果。
 - **iDroid 全流程外壳**：首次设置向导（欢迎/设备检查/图形/后台运行/固件/首次启动）、
-  MD3 界面、设置窗口（搜索、显示与图形、存储与数据、语言、反馈与诊断等）、Mac 控制栏。
+  统一 Qt Widgets（PySide6 + Fusion）界面、设置窗口（搜索、显示与图形、存储与数据、语言、反馈与诊断等）、Mac 控制栏。
 - **固件两种获取方式**：从 Apple 在线下载（多连接、断点续传）或导入本地系统包文件
   （xdg-desktop-portal 文件选择器，核对大小与 SHA-256 后复制到应用数据目录）。
 - **真实 Metal → Vulkan 图形栈**：访客内 Metal 应用经 `reims-graphics.bundle` 与 `gpu-host`
@@ -29,7 +29,7 @@
 - **Safari**：可从 Dock 或 `/Applications/Safari.app` 启动并渲染包含 JavaScript 的网页。
 - **用户与群组**：修改显示名与登录密码（ACM 上下文数据协议）。
 
-已知限制（截至 v00.10）：暂未接入声音输出、Spotlight 搜索与摄像头；动态/航拍壁纸不可用
+已知限制（截至 v00.11）：暂未接入声音输出、Spotlight 搜索与摄像头；动态/航拍壁纸不可用
 （其导出守护进程已禁用）；窗口拖动帧率受显示刷新率限制（120 Hz 刷新下 1600×1000 实测约
 84–87 fps、1920×1200 约 82 fps；60 Hz 刷新下约 60 fps），偶发长帧尚未完全消除；macOS 内默认账户
 `darwin`，钥匙串/管理员密码 `darwin`。详见
@@ -38,7 +38,7 @@
 ## 架构总览
 
 ```
-iLinuxAMD 宿主（Qt6 / C++，工程区域/engine/apfelkern/ilinuxamd/）
+iLinuxAMD 宿主（PySide6 / Qt Widgets + Fusion，工程区域/engine/apfelkern/ilinuxamd_py/）
   ├─ 向导 / 设置 / 窗口 / 屏幕链路（PanelLink） / 诊断
   ├─ 启动 fwprep：准备或修复 macOS 系统根（解包、缓存、会话与 launchd 修补）
   ├─ 启动 ikernel：x86_64 用户态内核（直接执行访客程序，解释 Mach/IPC/BSD/IOKit）
@@ -49,7 +49,7 @@ iLinuxAMD 宿主（Qt6 / C++，工程区域/engine/apfelkern/ilinuxamd/）
 
 | 组件 | 源码位置 | 说明 |
 | --- | --- | --- |
-| 宿主前端 | `工程区域/engine/apfelkern/ilinuxamd/` | Qt6 Widgets/MD3 界面、向导、设置、面板客户端 |
+| 宿主前端 | `工程区域/engine/apfelkern/ilinuxamd_py/` | PySide6 + Qt Widgets/Fusion 统一界面、向导、设置、面板客户端（旧 C++ 宿主 `ilinuxamd/`、`shell/` 为默认不构建的参考实现） |
 | 内核 | `工程区域/engine/apfelkern/kernel/` | `ikernel`（NDK 静态 bionic x86_64）、MIG/IPC/IOKit/BSD/GPU 桥接 |
 | 固件工具 | `工程区域/engine/apfelkern/tools/fwprep/` | Go 编写：固件解包、Intel 系统准备与 `-fix` 每次启动修复 |
 | 会话程序 | `工程区域/engine/apfelkern/guest/session/` | 访客内 `apfelkern-session`（替代加密 loginwindow） |
@@ -63,7 +63,7 @@ iLinuxAMD 宿主（Qt6 / C++，工程区域/engine/apfelkern/ilinuxamd/）
 
 ### 使用交付包
 
-1. 双击 `产物作品储存与交付/软件包/ilinuxamd_00.10_amd64.deb`，在系统软件安装器中安装或升级。
+1. 双击 `产物作品储存与交付/软件包/ilinuxamd_00.11_amd64.deb`，在系统软件安装器中安装或升级。
 2. 从应用菜单打开 **iLinuxAMD**，在向导的“macOS 26 固件”页导入
    `产物作品储存与交付/系统包/InstallAssistant.pkg`（或选择“从 Apple 下载”）。
 3. 点“开始准备 macOS 26”，完成后点“下一步 → 启动 macOS”。
@@ -98,7 +98,7 @@ sh scripts/test-guest.sh                                                # 访客
 | 路径 | 内容 |
 | --- | --- |
 | `工程区域/` | 唯一源代码存放处：引擎工作副本、宿主、GPU 发布件、测试与文档 |
-| `工程区域/engine/apfelkern/` | 引擎与宿主（ikernel / fwprep / apfelkern-session / Qt6 宿主） |
+| `工程区域/engine/apfelkern/` | 引擎与宿主（ikernel / fwprep / apfelkern-session / PySide6 宿主 `ilinuxamd_py/`） |
 | `工程区域/docs/` | 版本路线与已知限制、发行说明、使用说明、检验报告、兼容性矩阵、架构说明、上游台账 |
 | `工程区域/tests/` | 发布验收脚本、仓库卫生检查与验收报告 |
 | `工具链和资源文件必存档/` | 免 root 离线工具链、构建/打包脚本（`构建与打包/build_deb.py`、`一键构建.sh`）与品牌资源 |

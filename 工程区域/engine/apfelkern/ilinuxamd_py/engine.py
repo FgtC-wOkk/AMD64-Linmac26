@@ -20,6 +20,45 @@ def _is_exec(path: str) -> bool:
     return bool(path) and os.path.isfile(path) and os.access(path, os.X_OK)
 
 
+def _kernel_processes(kernel_path: str, own_pid: int) -> list[tuple[int, bool]]:
+    """(pid, is_main) for every live process running this kernel executable.
+
+    ikernel forks each guest process as an ordinary Linux process with the same executable,
+    and every guest calls setsid() so its process group and session are its own.  A main
+    kernel process keeps a command line (--scratch ...); guest processes have an empty one.
+    """
+    want = os.path.realpath(kernel_path) if kernel_path else ""
+    if not want:
+        return []
+    out: list[tuple[int, bool]] = []
+    for name in os.listdir("/proc"):
+        if not name.isdigit():
+            continue
+        pid = int(name)
+        if pid <= 1 or pid == own_pid:
+            continue
+        try:
+            with open(f"/proc/{pid}/status", "r", encoding="ascii", errors="ignore") as f:
+                tgid = 0
+                for line in f:
+                    if line.startswith("Tgid:"):
+                        tgid = int(line.split()[1])
+                        break
+            if tgid != pid:
+                continue
+            exe = os.readlink(f"/proc/{pid}/exe")
+            if exe.endswith(" (deleted)"):
+                exe = exe[: -len(" (deleted)")]
+            if exe != want:
+                continue
+            with open(f"/proc/{pid}/cmdline", "rb") as f:
+                is_main = bool(f.read(1))
+        except (OSError, ValueError):
+            continue
+        out.append((pid, is_main))
+    return out
+
+
 def find_helper(name: str) -> str:
     """Locate a helper binary: ILINUXAMD_LIBEXEC, installed libexec, then dev builds."""
     cands: list[str] = []
@@ -152,6 +191,7 @@ class HostEngine(QtCore.QObject):
 
         args.append("/sbin/launchd")
         self.kernel_path = os.path.abspath(kernel)
+        self._kill_instance(kernel, only_orphans=True)
         try:
             self._log = open(log_path, "wb", buffering=0)
             self._log.write(f"iLinuxAMD {edition.VERSION} start kernel: {' '.join(args)}\n".encode())
@@ -196,11 +236,31 @@ class HostEngine(QtCore.QObject):
                 pass
             self._gpu_log = None
 
+    def _kill_instance(self, kernel_path: str, rounds: int = 3, only_orphans: bool = False) -> None:
+        """Kill guest processes that outlive the kernel (each guest is its own session).
+
+        With only_orphans=True (used before starting a new kernel) nothing is touched while
+        another main kernel process is alive, so a second running instance is left alone.
+        """
+        for _ in range(rounds):
+            procs = _kernel_processes(kernel_path, os.getpid())
+            if only_orphans and any(is_main for _, is_main in procs):
+                return
+            if not procs:
+                return
+            for pid, _is_main in procs:
+                try:
+                    os.kill(pid, signal.SIGKILL)
+                except OSError:
+                    pass
+            time.sleep(0.15)
+
     def stop(self) -> None:
         self._poll.stop()
         self._stop_proc(self.kernel)
         self.kernel = None
         self._stop_gpu()
+        self._kill_instance(self.kernel_path)
         if self._log is not None:
             try:
                 self._log.close()
@@ -218,6 +278,7 @@ class HostEngine(QtCore.QObject):
         self._poll.stop()
         self.kernel = None
         self._stop_gpu()
+        self._kill_instance(self.kernel_path)
         if self._log is not None:
             try:
                 self._log.close()

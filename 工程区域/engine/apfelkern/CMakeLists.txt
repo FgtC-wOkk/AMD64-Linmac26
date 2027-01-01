@@ -15,23 +15,33 @@ add_compile_options(-Wall -Wextra -Wno-unused-parameter)
 add_executable(ikernel-stub kernel/stub/ikernel_stub.cpp)
 target_include_directories(ikernel-stub PRIVATE link)
 
-# The desktop window.
-set(CMAKE_AUTOMOC ON)
-find_package(Qt6 REQUIRED COMPONENTS Widgets Network)
-add_executable(apfelkern
-  shell/main.cpp
-  shell/MainWindow.cpp
-  shell/ClipboardShare.cpp
-  shell/Configuration.cpp
-  shell/ConfigurationDialog.cpp
-  shell/PanelLink.cpp
-  shell/PanelView.cpp
-  shell/SetupAssistant.cpp
-)
-target_include_directories(apfelkern PRIVATE link)
-target_link_libraries(apfelkern PRIVATE Qt6::Widgets Qt6::Network)
+# The shipped iLinuxAMD host is the PySide6 interface in ilinuxamd_py/ (pure Python:
+# no compilation step).  The old C++/Qt shell (shell/, ilinuxamd/) is kept as a
+# reference build and is off by default, so configuring this project does not
+# require the Qt 6 development packages.
+option(BUILD_LEGACY_APFELKERN "Build the legacy C++/Qt desktop shell" OFF)
+option(BUILD_ILINUXAMD "Build the legacy native C++ iLinuxAMD host" OFF)
 
-option(BUILD_ILINUXAMD "Build iLinuxAMD native host" ON)
+if(BUILD_LEGACY_APFELKERN OR BUILD_ILINUXAMD)
+  set(CMAKE_AUTOMOC ON)
+  find_package(Qt6 REQUIRED COMPONENTS Widgets Network DBus)
+endif()
+
+if(BUILD_LEGACY_APFELKERN)
+  add_executable(apfelkern
+    shell/main.cpp
+    shell/MainWindow.cpp
+    shell/ClipboardShare.cpp
+    shell/Configuration.cpp
+    shell/ConfigurationDialog.cpp
+    shell/PanelLink.cpp
+    shell/PanelView.cpp
+    shell/SetupAssistant.cpp
+  )
+  target_include_directories(apfelkern PRIVATE link)
+  target_link_libraries(apfelkern PRIVATE Qt6::Widgets Qt6::Network)
+endif()
+
 if(BUILD_ILINUXAMD)
   add_subdirectory(ilinuxamd)
 endif()

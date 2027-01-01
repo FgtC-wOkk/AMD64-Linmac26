@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Build the single iLinuxAMD application package (version XX.XX, e.g. 00.10).
+"""Build the single iLinuxAMD application package (version XX.XX, e.g. 00.11).
 
 Delivery layout (the user's own fixed folders — never create other folders here):
   产物作品储存与交付/
-    软件包/ilinuxamd_XX.XX_amd64.deb   the ONE application package (~21 MB)
+    软件包/ilinuxamd_XX.XX_amd64.deb   the ONE application package (~20 MB)
     系统包/InstallAssistant.pkg        macOS 26 system package file, separate (18.39 GB)
     SHA256SUMS                         hashes of the two files above
 
 History folders that the user keeps inside 软件包/ or 系统包/ (e.g. "v00.01 包") are never touched.
 Release notes and usage text are written to 工程区域/docs/, and README is inside the .deb
 (/usr/share/doc/ilinuxamd/README.txt) — never placed into 软件包/ or 系统包/.
+
+The shipped host interface is the PySide6 package 工程区域/engine/apfelkern/ilinuxamd_py/
+(pure Python; Qt 6 comes from the distribution's PySide6 packages, no Qt copy is bundled).
 """
 
 from __future__ import annotations
@@ -24,10 +27,11 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = "00.10"
+VERSION = "00.11"
 ARCH = "amd64"
 PKG_NAME = "ilinuxamd"
 APP_BIN = "ilinuxamd"
+PY_PACKAGE = "ilinuxamd_py"
 INSTALLER_NAME = "InstallAssistant.pkg"
 MACOS_PKG_SIZE = 18_388_869_343
 MACOS_PKG_SHA256 = "3d9551b7a18c1fa2f86e7002a132ec3db34d7915fa842cb1e890480b51be4ef3"
@@ -39,6 +43,7 @@ PROJECT = next((p for p in (ROOT / "工程区域", *sorted(ROOT.glob("工程区�
                 if (p / "engine" / "apfelkern" / "ilinuxamd").is_dir()), ROOT / "工程区域")
 ENGINE = PROJECT / "engine" / "apfelkern"
 BUILD = ENGINE / "build"
+PY_SRC = ENGINE / PY_PACKAGE
 GPU_BIN = PROJECT / "engine" / "gpu-host" / "bin"
 GPU_BUNDLE = PROJECT / "engine" / "gpu-bundle" / "reims-graphics.bundle"
 GPU_LICENSES = PROJECT / "engine" / "gpu-host" / "licenses"
@@ -96,6 +101,32 @@ DEPENDENCY_FLOORS = {
 }
 QT_FLOOR = "6.4"
 QT_LIBRARIES = ("libqt6core6", "libqt6gui6", "libqt6widgets6", "libqt6network6", "libqt6dbus6")
+
+# The host interface is the PySide6 package: Qt 6 comes from the distribution's
+# PySide6 packages (Debian 12/13, Ubuntu 24.04+).  The PyPI wheel is not bundled so
+# the DEB stays small and uses the distribution's Qt security updates.
+PY_RUNTIME_DEPENDS = [
+    "python3 (>= 3.10)",
+    "python3-pyside6.qtcore (>= 6.4)",
+    "python3-pyside6.qtgui (>= 6.4)",
+    "python3-pyside6.qtwidgets (>= 6.4)",
+    "qt6-svg-plugins",
+    "qt6-wayland",
+]
+
+LAUNCHER = """#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# iLinuxAMD launcher: runs the PySide6 host package installed in /usr/lib/ilinuxamd.
+self=$(readlink -f "$0" 2>/dev/null || echo "$0")
+app_root=$(cd "$(dirname "$self")/../lib/ilinuxamd" 2>/dev/null && pwd) || app_root=/usr/lib/ilinuxamd
+[ -d "$app_root/ilinuxamd_py" ] || app_root=/usr/lib/ilinuxamd
+: "${ILINUXAMD_LIBEXEC:=$app_root/libexec}"
+: "${ILINUXAMD_GPU_BUNDLE:=$app_root/gpu/reims-graphics.bundle}"
+export ILINUXAMD_LIBEXEC ILINUXAMD_GPU_BUNDLE
+PYTHONPATH="$app_root${PYTHONPATH:+:$PYTHONPATH}"
+export PYTHONPATH
+exec python3 -m ilinuxamd_py "$@"
+"""
 
 
 def shlibs_depends(paths: list[Path]) -> str:
@@ -161,9 +192,14 @@ METAINFO = f"""<?xml version="1.0" encoding="UTF-8"?>
   <provides><binary>{APP_BIN}</binary></provides>
   <categories><category>System</category><category>Utility</category></categories>
   <releases>
-    <release version="{VERSION}" date="2026-12-31">
+    <release version="{VERSION}" date="2027-01-01">
       <description>
-        <p>v{VERSION}: one single application package (ilinuxamd / iLinuxAMD) delivered as DEB + separate system package. Fixes About This Mac from the Apple menu, live wallpaper preview thumbnails in Wallpaper settings (IOSurface extended pixels, plane offsets/base, CoreVideo bulk/YCC attachments and out-of-line IOSurface replies), and Safari video/page crashes (thread_info scheduling flavors and new-thread port publication so VideoToolbox/AppleH264SW decodes H.264 video; Safari pages and downloads work in testing). Material 3 front end and a Storage &amp; data settings page. Real Metal compositor and Liquid Glass via GPU acceleration. Display modes, single pointer, Dock entries for Apps/Safari, macOS data-volume preparation fixes, AppleCredentialManager protocol support in the kernel, and working user-name/password authorization in Users &amp; Groups.</p>
+        <p>v{VERSION}: the host interface now uses Qt official PySide6 with Qt Widgets and the Fusion style: one fixed QPalette, one global QSS stylesheet, layout-manager pages and SVG icons compiled into a Qt resource, so the interface looks the same on every Linux distribution. Adds the unified six-step setup guide, nine-page settings dialog with sidebar search, home/screen pages, pointer/keyboard/wheel/touch injection, shared clipboard and folder, drag-and-drop files into the guest, online and local macOS 26 package handling with verified preparation progress, guest language switching and GPU bundle provisioning. The DEB depends on python3-pyside6.qtcore/qtgui/qtwidgets, qt6-svg-plugins and qt6-wayland. Keeps the v00.10 kernel and session fixes (About This Mac, live wallpaper previews, Safari H.264 video and downloads).</p>
+      </description>
+    </release>
+    <release version="00.10" date="2026-12-31">
+      <description>
+        <p>v00.10: one single application package (ilinuxamd / iLinuxAMD) delivered as DEB + separate system package. Fixes About This Mac from the Apple menu, live wallpaper preview thumbnails in Wallpaper settings (IOSurface extended pixels, plane offsets/base, CoreVideo bulk/YCC attachments and out-of-line IOSurface replies), and Safari video/page crashes (thread_info scheduling flavors and new-thread port publication so VideoToolbox/AppleH264SW decodes H.264 video; Safari pages and downloads work in testing). Material 3 front end and a Storage &amp; data settings page. Real Metal compositor and Liquid Glass via GPU acceleration. Display modes, single pointer, Dock entries for Apps/Safari, macOS data-volume preparation fixes, AppleCredentialManager protocol support in the kernel, and working user-name/password authorization in Users &amp; Groups.</p>
       </description>
     </release>
     <release version="00.03" date="2026-12-30">
@@ -198,7 +234,9 @@ License: GPL-3.0+
  On Debian systems the complete text of the GNU General Public License version 3
  can be found in /usr/share/common-licenses/GPL-3.
  .
- iDroid and Apfelkern are licensed under GPL-3.0-or-later. Qt 6 is licensed under LGPL-3.0.
+ iDroid and Apfelkern are licensed under GPL-3.0-or-later. Qt 6 and PySide6 (Qt for Python),
+ used by the host interface and provided by the system's Python packages, are licensed under
+ LGPL-3.0; this package does not bundle Qt itself and calls the system copy.
  The GPU acceleration components (gpu-host, reims-graphics.bundle) build on reims-vgpu and
  metal2vulkan, each dual-licensed GPL-2.0-or-later or LGPL-3.0-or-later (their license texts
  are in /usr/share/doc/ilinuxamd/third-party/). The Vulkan driver is the system's Mesa package.
@@ -211,7 +249,7 @@ USAGE = f"""iLinuxAMD v{VERSION}（软件包，包名 {PKG_NAME}，应用名 iLi
 ===============================================
 
 一、交付物（就两样东西，分开放在两个文件夹里）
-  1. 软件包/ilinuxamd_{VERSION}_amd64.deb —— 应用主程序（约 21 MB，包名 ilinuxamd）。
+  1. 软件包/ilinuxamd_{VERSION}_amd64.deb —— 应用主程序（约 20 MB，包名 ilinuxamd）。
      双击它，系统的软件安装器会打开，点“安装”即可（安装/升级/卸载都由系统管理）。
   2. 系统包/InstallAssistant.pkg —— macOS 26.7.3（25G342）系统包文件（约 18.4 GB）。
      它与主程序 DEB 分开存放，不塞进 DEB，也不切分片 DEB。
@@ -236,10 +274,14 @@ USAGE = f"""iLinuxAMD v{VERSION}（软件包，包名 {PKG_NAME}，应用名 iLi
     清理未完成的安装临时文件。卸载应用不会自动删除你的个人数据，可先在此清理。
 
 四、其他功能与限制
+  - 界面：Qt Widgets + Fusion（Qt 官方 PySide6），固定配色 + 一份全局样式表 + 布局管理器，
+    SVG 图标编译进 Qt 资源随程序走；深浅主题可在 设置 → 显示与图形 中切换，各 Linux 发行版
+    呈现同一套界面。界面所用 Qt 6 运行库来自系统包（python3-pyside6.qtcore/qtgui/qtwidgets、
+    qt6-svg-plugins、qt6-wayland），DEB 不重复分发 Qt。
   - 真实 GPU 加速与 Liquid Glass：默认开启（需要 Vulkan 驱动，包依赖 mesa-vulkan-drivers），
     可在 设置 → 显示与图形 中关闭（退回软件绘制）。
   - 显示：支持在宿主设置中填写起始分辨率/刷新率，也支持在访客“系统设置 → 显示器”中切换显示模式（已实测 1440×900 ↔ 1280×800 实时切换）。
-  - 帧率：120 Hz 下面板时钟按刷新率驱动 WindowServer，快速操作/指针移动约 100 帧/秒；拖动窗口约 44–90 帧/秒波动（继续优化中）。
+  - 帧率：120 Hz 下面板时钟按刷新率驱动 WindowServer，快速操作/指针移动约 100 帧/秒；拖动窗口实测约 82–87 帧/秒（p50 8.7–10.3 ms），60 Hz 下约 60 帧/秒（受刷新周期限制）。
   - 桌面：Dock 默认包含启动台（Apps）与 Safari 图标；访客输入只有一个宿主指针（不叠加系统鼠标）。
   - 共享剪贴板、共享文件夹、拖文件进窗口、拖入 .dmg/.xip 安装应用。
   - macOS 内账户为 darwin；钥匙串/管理员授权密码是 darwin（若手工改过请用新密码）。
@@ -309,12 +351,22 @@ def build_package() -> Path:
         _rmtree(pkg_dir)
     pkg_dir.mkdir(parents=True)
 
+    pkg_root = pkg_dir / "usr/lib" / PKG_NAME
     exe_out = pkg_dir / "usr/bin" / APP_BIN
-    exe_out.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(BUILD / "bin" / APP_BIN, exe_out)
-    exe_out.chmod(0o755)
+    write_exec(exe_out, LAUNCHER)
 
-    libexec = pkg_dir / "usr/lib" / PKG_NAME / "libexec"
+    py_dst = pkg_root / PY_PACKAGE
+    if not (PY_SRC / "resources.rcc").is_file():
+        raise RuntimeError(f"Missing compiled Qt resources: {PY_SRC / 'resources.rcc'}")
+    shutil.copytree(
+        PY_SRC, py_dst,
+        ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "build_resources.py", "README.md"))
+    fetch = PROJECT / "scripts" / "fetch_pkg.py"
+    if not fetch.is_file():
+        raise RuntimeError(f"Missing download script: {fetch}")
+    write_exec(py_dst / "scripts" / "fetch_pkg.py", fetch.read_text(encoding="utf-8"))
+
+    libexec = pkg_root / "libexec"
     libexec.mkdir(parents=True)
     helpers = [
         (BUILD / "kernel" / "ikernel", "ikernel"),
@@ -332,7 +384,7 @@ def build_package() -> Path:
         shutil.copy2(src, dst)
         dst.chmod(0o755)
 
-    gpu_dst = pkg_dir / "usr/lib" / PKG_NAME / "gpu" / "reims-graphics.bundle"
+    gpu_dst = pkg_root / "gpu" / "reims-graphics.bundle"
     if not (GPU_BUNDLE / "Contents" / "Info.plist").is_file():
         raise RuntimeError(f"Missing GPU bundle: {GPU_BUNDLE}")
     shutil.copytree(GPU_BUNDLE, gpu_dst)
@@ -358,22 +410,23 @@ def build_package() -> Path:
     write_file(doc_dir / "copyright", COPYRIGHT)
     write_file(doc_dir / "README.txt", USAGE)
     changelog = (f"{PKG_NAME} ({VERSION}) unstable; urgency=medium\n\n"
-                 "  * About This Mac: the session program (loginwindow replacement) now handles the\n"
-                 "    Apple Event aevt/abtm and shows the About This Mac window.\n"
-                 "  * Wallpaper settings: live wallpaper preview thumbnails decode in color.\n"
-                 "  * IOSurface: extended plane pixels, plane base/offset and CoreVideo bulk/YCC\n"
-                 "    attachments; IOSurfaceRoot out-of-line replies.\n"
-                 "  * Safari: H.264 video pages no longer crash WebKit.GPU (AppleH264SW);\n"
-                 "    thread_info policy flavors 10-12 and new-thread port publication are fixed.\n"
-                 "  * Version 00.10.\n\n"
-                 " -- iLinuxAMD <ilinuxamd@localhost>  Thu, 01 Jan 2027 18:30:00 +0800\n")
+                 "  * Host interface rewritten with Qt official PySide6 (Qt Widgets + Fusion), one\n"
+                 "    fixed QPalette, one global QSS stylesheet, layout-manager pages and SVG icons\n"
+                 "    compiled into a Qt resource: the same look on every Linux distribution.\n"
+                 "  * Settings dialog with nine pages and sidebar search; six-step first-run guide;\n"
+                 "    storage management, language switching, clipboard sharing and drag-and-drop.\n"
+                 "  * Depends on python3-pyside6.qtcore/qtgui/qtwidgets, qt6-svg-plugins, qt6-wayland.\n"
+                 "  * Keeps the v00.10 kernel/session fixes (About This Mac, wallpaper previews,\n"
+                 "    Safari H.264 video and downloads).\n"
+                 "  * Version 00.11.\n\n"
+                 " -- iLinuxAMD <ilinuxamd@localhost>  Fri, 01 Jan 2027 20:30:00 +0800\n")
     (doc_dir / "changelog.Debian.gz").parent.mkdir(parents=True, exist_ok=True)
     (doc_dir / "changelog.Debian.gz").write_bytes(gzip.compress(changelog.encode("utf-8")))
 
-    depends = shlibs_depends([exe_out, libexec / "fwprep", libexec / "gpu-host",
+    depends = shlibs_depends([libexec / "fwprep", libexec / "gpu-host",
                               libexec / "reims-vgpu-compile"])
-    if "mesa-vulkan-drivers" not in depends:
-        depends += ", mesa-vulkan-drivers"
+    extra = list(PY_RUNTIME_DEPENDS) + ["mesa-vulkan-drivers"]
+    depends = ", ".join([depends] + [d for d in extra if d.split(" ")[0] not in depends])
     size_kb = sum(f.stat().st_size for f in pkg_dir.rglob("*") if f.is_file()) // 1024
 
     control = f"""Package: {PKG_NAME}
@@ -386,7 +439,8 @@ Depends: {depends}
 Maintainer: iLinuxAMD Project <ilinuxamd@localhost>
 Description: iDroid-style macOS 26 desktop in an ordinary Linux window
  Runs Apple's macOS 26 (x86_64 user space) natively on x86_64 Linux via ikernel,
- with an iDroid-style first-run guide, Material 3 interface, Mac bar and settings.
+ with an iDroid-style first-run guide, a unified Qt Widgets (PySide6 + Fusion) interface,
+ Mac bar and settings.
  . Delivered as one application DEB plus a separate InstallAssistant.pkg system
  package file; import the system package in the first-run guide or download from Apple.
 """
@@ -411,28 +465,38 @@ Description: iDroid-style macOS 26 desktop in an ordinary Linux window
 
 RELEASE_NOTES = f"""# iLinuxAMD v{VERSION} 发行说明
 
-## 这一版的变化（v00.09 → v00.10）
+## 这一版的变化（v00.10 → v00.11）
 
-- **苹果菜单“关于本机”恢复**：会话程序（`loginwindow` 替代）用 AE.framework / HIToolbox 注册
-  `aevt/abtm` Apple Event 处理并向 appleeventsd 登记为系统进程，点击左上角苹果菜单的
-  “关于本机”会弹出 macOS 关于本机窗口（MacBook Pro / 内存 / 启动磁盘 / 序列号 /
-  macOS Tahoe 26.7.3 / 更多信息…）。
-- **系统设置壁纸预览全黑修复**：内核 IOSurface 支持扩展像素（`IOSurfacePlaneExtendedPixelsOn*`）、
-  平面 `IOSurfacePlaneBase/Offset` 与行对齐布局；补齐 CoreVideo 附件（键值表 `get/set/remove`、
-  bulk 附件与 YCbCr 矩阵/primaries/transfer 清除、`kIOSurfaceMethodSetCoreVideoBridgedKeys` 接受）；
-  IOSurfaceRoot 支持大输出 out-of-line 回复。`ImageIO` 小尺寸 HEIC（红杉/太浩湖/Macintosh 等
-  壁纸缩略图）恢复解码，壁纸设置页“动态壁纸”一行缩略图显示彩色预览。
-- **Safari 页面崩溃 / 视频“重复出现问题”修复**：
-  - 内核 `thread_info` 补齐 `THREAD_SCHED_TIMESHARE_INFO`(10)、`THREAD_SCHED_RR_INFO`(11)、
-    `THREAD_SCHED_FIFO_INFO`(12)（此前仅支持 3/4/5，返回 `KERN_INVALID_ARGUMENT`）。
-  - `bsdthread_create` 在返回前等待新宿主线程完成 `ThreadHost` / TSD / 线程端口发布，消除父线程
-    紧接着查询 `thread_info(port)` 的竞争窗口（此前找不到线程同样返回无效参数）。
-  - 两处问题叠加使 `VideoToolbox` / `AppleH264SW`（H.264 软件解码器）线程池创建失败并释放仍在
-    运行的线程上下文，触发 `com.apple.WebKit.GPU` 崩溃与页面“重复出现问题”。修复后：本地 H.264
-    测试页在 Safari 中正常播放；百度、微博首页完整加载；Safari 下载文件正确保存到 `~/Downloads`。
-- **保持**：Dock 的 Apps 按钮与 Safari 图标去重、元宝/WorkBuddy 启动（前轮修复）、
-  wallpaperexportd 禁用与会话替换、显示模式实时切换、单一软件包交付结构、MD3 前端、GPU 加速开关
-  与用户/群组授权。
+- **宿主界面统一为 Qt 官方 PySide6（Qt Widgets + Fusion）**：
+  - 整套外观由应用自己掌控：一份固定 `QPalette` + 一份全局 QSS，控件由 Qt 的 Fusion 风格绘制，
+    不跟随桌面环境主题，各 Linux 发行版呈现同一套界面；深/浅主题可在“设置 → 显示与图形”切换。
+  - 页面全部由布局管理器（`QVBoxLayout` / `QHBoxLayout` / `QGridLayout` / `QStackedWidget`）排版；
+    27 个线稿 SVG 图标编译进 Qt 资源（`resources.qrc → resources.rcc`）随程序走，运行时按主题文字色着色。
+  - 模块化源码在 `工程区域/engine/apfelkern/ilinuxamd_py/`：入口与命令行、主窗口、面板链路、
+    引擎进程、首次向导、设置对话框、固件、系统组件、剪贴板共享、网络诊断、版本身份、主题与图标。
+  - 命令行与诊断契约保持兼容：`--edition-info`、`--network-check`、`--no-start`、`--guide-step`、
+    `--open-settings`、`--settings-page`、`--grab`、`--grab-delay`、`--shot`、`--quit-after`、
+    `--root`、`--panel`、`--port`、`--kernel`、`--libexec`、`--stub-demo`。
+- **功能与 C++ 宿主对齐并补齐**：
+  - 首次向导 6 步（欢迎 → 设备检查 → 图形 → 后台运行 → macOS 26 固件 → 首次启动）；固件页支持
+    导入本地 `InstallAssistant.pkg`（大小 + SHA-256 校验并复制到数据目录）、从 Apple 下载
+    （`scripts/fetch_pkg.py` 多连接 Range 续传 + 校验）、`fwprep intel -root … -session …` 分阶段
+    进度显示、GPU bundle 同步（写入 `user.com.apple.rootless` xattr）。
+  - 设置对话框 9 页 + 侧栏搜索：设备、显示与图形、导航与输入、应用与文件、存储与数据、语言、
+    硬件与权限、反馈与诊断、关于与更新；存储页可查看路径与占用并清理系统包/已准备系统/临时文件。
+  - 面板链路与输入：`IDFB` 帧、`IDPW` 电源、`IDTR` 触摸、`IDPR` 指针、`IDKY` 键盘、`IDCR` 滚轮；
+    指针/键盘/滚轮/触摸注入，焦点离开时释放按键。
+  - 共享剪贴板（访客 `Library/Caches/Apfelkern/to-guest|to-host`）、共享文件夹
+    （`--share <dir> /Users/darwin/Desktop/Shared`）、拖文件进画面（`.dmg/.xip` 调 `fwprep app`
+    安装，其余文件复制到访客桌面并自动避让重名）。
+  - 访客语言写入 `GlobalPreferences.plist`；App cryptex / Applications 模板补全与
+    `fwprep intel -fix/-dock/-launchd`。
+- **打包与依赖**：`ilinuxamd_py` 安装到 `/usr/lib/ilinuxamd/ilinuxamd_py`，`/usr/bin/ilinuxamd`
+  改为启动脚本；DEB 依赖系统的 Qt 6 运行库（`python3-pyside6.qtcore`、`python3-pyside6.qtgui`、
+  `python3-pyside6.qtwidgets`、`qt6-svg-plugins`、`qt6-wayland`），不重复分发 Qt，包体积保持约 20 MB 以内。
+  一键构建不再需要编译 C++ 宿主（保留为默认关闭的参考目标）。
+- **保持** v00.10 的全部内核/会话修复与渲染能力：苹果菜单“关于本机”、壁纸设置动态壁纸预览缩略图、
+  Safari H.264 视频与下载、真实 GPU 加速与 Liquid Glass、显示模式实时切换、单一软件包交付结构。
 
 ## 安装与使用
 
@@ -442,8 +506,10 @@ RELEASE_NOTES = f"""# iLinuxAMD v{VERSION} 发行说明
 ## 限制与说明
 
 - 首次准备需要约 28 GB 可用空间（系统包约 18.4 GB + 解包后系统约 27 GB）。
-- 需要 x86_64（AVX2、syscall user dispatch）与 Vulkan 驱动（无 Vulkan 设备自动退回软件显示）。
-- 窗口拖动帧率实测约 44–90 fps 波动（快速指针更新约 100 fps），尚未稳定达到 80–120 fps；UI 控件移动时的闪烁/空缺感仍受 WindowServer 合成与 GPU 降级路径限制。
+- 需要 x86_64（AVX2、syscall user dispatch）与 Vulkan 驱动（无 Vulkan 设备自动退回软件显示）；
+  宿主界面需要发行版提供 Qt 6 的 PySide6 运行库（Debian 12/13、Ubuntu 24.04+ 可直接安装）。
+- 窗口拖动帧率在 120 Hz 下实测约 82–87 fps（p50 8.7–10.3 ms），60 Hz 下约 60 fps（受刷新周期限制）；
+  尚未稳定达到 80–120 fps 的全程无长帧，偶发长帧（44–363 ms）仍待优化。
 - 暂未接入声音、Spotlight 与摄像头；动态/航拍壁纸不可用（其导出守护进程已禁用，设置页动态壁纸缩略图预览已恢复）；静态壁纸与玻璃效果正常；macOS 内默认密码 `darwin`（若改过请用新密码）。macOS 系统包仅限本机私有使用。
 - 测试中 B 站首页主体/横幅正常但部分推荐卡片停留在骨架占位，尚未定位；`OpenGL` 辅助服务 CVMServer 启动时仍会 signal 11 退出一次（不影响 Safari 视频/页面与下载测试）。
 """

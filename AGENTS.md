@@ -6,7 +6,7 @@
 
 - 产品名：**iLinuxAMD**（产品发型命名：源自 Linux penguin 抱苹果的图标概念）。交付形态：**DEB 包**。
 - 核心体验：在 **GNOME 51** 上以**普通窗口**运行；图形化用户的全流程体验**尽可能一模一样地复刻 iDroid ON ArmAndroid**，**只实现 macOS 26**（不做 iOS / iPadOS / watchOS / tvOS / HomeView）。
-- 引擎路线：**真实运行 x86_64 macOS 26 用户态**（Apfelkern 的 `ikernel` + `fwprep` + `apfelkern-session` + Qt6 显示链路），不是网页模拟桌面。iDroid/Apfelkern 原始资产在 `源代码资产/` 下，**只读不改**。
+- 引擎路线：**真实运行 x86_64 macOS 26 用户态**（Apfelkern 的 `ikernel` + `fwprep` + `apfelkern-session` + PySide6 显示链路），不是网页模拟桌面。iDroid/Apfelkern 原始资产在 `源代码资产/` 下，**只读不改**。
 - 版本号规则：`XX.XX`（显示为 `vXX.XX`，DEB Version 用 `00.01`）。**整数位**：大变化性质的升级（大功能、架构升级）；**小数位**：修复、优化、微调等不明显可见的升级。初始发行 `v00.01`，目标 `v01.00` 对齐 **iDroid 13 / macOS 27** 的成熟度、稳定性与产品级功能完整度（底线为产品级可微粗糙）。
 
 ## 2. 目录纪律
@@ -23,7 +23,7 @@
 ## 3. 单一软件包 + 独立系统包与交付目录纪律（硬约束，第 2 阶段）
 
 - **只交付一个应用软件包**：包名 `ilinuxamd`，显示名 `iLinuxAMD`（不交付 `ilinuxamd-full` / `iLinuxAMD Full` 第二个应用包，不切 5 个固件分片 DEB）。
-- **产物包格式为（AMD）DEB + 系统包**：主程序 DEB（约 21 MB，包名 `ilinuxamd`）与 macOS 系统包文件 `InstallAssistant.pkg`（约 18.4 GB）分开交付。原因：单个 `.deb` 的 `ar` 成员上限约 9.31 GiB 装不下 18.4 GB 系统包；分开后系统包管理器只管小应用，系统包作为用户数据由应用管理。
+- **产物包格式为（AMD）DEB + 系统包**：主程序 DEB（约 20 MB，包名 `ilinuxamd`）与 macOS 系统包文件 `InstallAssistant.pkg`（约 18.4 GB）分开交付。原因：单个 `.deb` 的 `ar` 成员上限约 9.31 GiB 装不下 18.4 GB 系统包；分开后系统包管理器只管小应用，系统包作为用户数据由应用管理。
 - 路径固定：可执行 `/usr/bin/ilinuxamd`；私有目录 `/usr/lib/ilinuxamd/`（`libexec`、`gpu`）；桌面入口 / AppStream ID / 图标 `org.ilinuxamd.App`（图标 `ilinuxamd`）；配置 `~/.config/ilinuxamd/`（`standard.conf`）；数据 `~/.local/share/ilinuxamd/`（导入后系统包在 `firmware/InstallAssistant.pkg`，解包系统在 `system/root`）；默认面板端口 `27042`（自动避让）。
 - 固件获取流程：首次设置向导“macOS 26 固件”页提供“从 Apple 下载”与“导入系统包文件…”两种选项。导入调起系统文件选择器（xdg-desktop-portal），文件位置任意；核对大小与 SHA-256 后复制到应用数据目录，再解包准备。存储位置在“设置 → 存储与数据”清晰可查可管。
 - **依赖下限纪律（通用性）**：禁止用构建机版本钉死运行库依赖。`dpkg-shlibdeps` 默认按构建机
@@ -42,7 +42,7 @@
 原则：**专家只在边界明确的独立任务上使用，主代理统一把关路线与集成**；绝不两个代理同时改同一文件，绝不擅自改产品路线。派发任务时必须给出“负责文件清单、禁止触碰文件、验收命令、完成后汇报证据”。
 
 1. **引擎与固件构建专家**：负责 `工程区域/engine/apfelkern/kernel/`、`guest/`、`scripts/build-*.sh` 与引擎构建排障。禁止改宿主 UI 代码。验收：`p0probe` 通过、`ikernel`/`fwprep`/`apfelkern-session` 产出、固件 `fwprep intel` 解包成功。
-2. **宿主与体验复刻专家**：负责 `工程区域/engine/apfelkern/ilinuxamd/` 下的 Qt/C++ 代码（向导、宿主设置、iDroid 文案与交互）。禁止改 `kernel/` 与打包脚本。验收：C++ 编译零警告（新增文件）、界面流程走通、图标/菜单符合 iDroid 结构。
+2. **宿主与体验复刻专家**：负责 `工程区域/engine/apfelkern/ilinuxamd_py/` 下的 PySide6 界面（向导、宿主设置、iDroid 文案与交互；旧 C++ 宿主 `ilinuxamd/`、`shell/` 为默认不构建的参考实现）。禁止改 `kernel/` 与打包脚本。验收：界面流程走通、`verify_release.py` 通过、图标/菜单符合 iDroid 结构。
 3. **打包与发行专家**：负责 `工程区域/packaging/` 与 `工具链和资源文件必存档/构建与打包/` 下的打包脚本、`debian/` 模板、`Depends` 生成、两版并存与分片逻辑。禁止改 C++ 源码。验收：`dpkg-deb` 构建通过、`lintian`（无可用时说明）、`desktop-file-validate`、`appstreamcli validate`、隔离/并存静态校验通过。
 4. **验收与测试专家（只读为主）**：负责 `工程区域/tests/` 下的测试脚本与验收报告。测试期不改产品源码（只报告缺陷与复现步骤）。验收：覆盖向导全流程、开关机/重启、设置项、两版同时运行不冲突、数据持久化与卸载清理检查。
 

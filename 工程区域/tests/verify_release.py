@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Release verification suite for iLinuxAMD v00.10 (one package: DEB + system package).
+"""Release verification suite for iLinuxAMD v00.11 (one package: DEB + system package).
 
 Checks the fixed user folder layout, single-package rule, metadata, GPU payload, validators,
 --edition-info, MD3 UI screenshots from the delivered DEB, system package integrity, and a
@@ -29,7 +29,7 @@ PROJECT = next((p for p in (Path(__file__).resolve().parents[1], ROOT / "工程�
 OUT = ROOT / "产物作品储存与交付"
 SW_DIR = OUT / "软件包"
 SYSPKG_DIR = OUT / "系统包"
-APP_VERSION = "00.10"
+APP_VERSION = "00.11"
 EXPECTED_PKG_SIZE = 18_388_869_343
 EXPECTED_PKG_SHA = "3d9551b7a18c1fa2f86e7002a132ec3db34d7915fa842cb1e890480b51be4ef3"
 
@@ -91,18 +91,32 @@ def clean_tree(path: Path) -> None:
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
 
 
-def procs_matching(path_substr: str) -> int:
-    n = 0
+def proc_exes_matching(path_substr: str) -> list[str]:
+    """Processes (thread-group leaders, not threads) whose executable matches the path."""
+    found: list[str] = []
     for name in os.listdir("/proc"):
         if not name.isdigit():
             continue
+        pid = int(name)
         try:
-            exe = os.readlink(f"/proc/{name}/exe")
-        except OSError:
+            tgid = 0
+            with open(f"/proc/{pid}/status", "r", encoding="ascii", errors="ignore") as f:
+                for line in f:
+                    if line.startswith("Tgid:"):
+                        tgid = int(line.split()[1])
+                        break
+            if tgid != pid:
+                continue
+            exe = os.readlink(f"/proc/{pid}/exe")
+        except (OSError, ValueError):
             continue
         if path_substr in exe:
-            n += 1
-    return n
+            found.append(f"{pid}:{exe}")
+    return found
+
+
+def procs_matching(path_substr: str) -> int:
+    return len(proc_exes_matching(path_substr))
 
 
 def main() -> int:
@@ -128,11 +142,12 @@ def main() -> int:
 
     # 2. Metadata & GPU payload
     fs = field(deb, "Package", "Version", "Architecture", "Depends", "Conflicts", "Replaces")
-    check("包名/版本/架构正确（ilinuxamd 00.10 amd64）",
+    check("包名/版本/架构正确（ilinuxamd 00.11 amd64）",
           fs.get("Package") == "ilinuxamd" and fs.get("Version") == APP_VERSION and fs.get("Architecture") == "amd64")
     files = regular_files(deb)
     check("主程序为小 DEB（<50MB，不含固件）",
-          0 < deb.stat().st_size < 50_000_000 and not any("firmware" in f for f in files),
+          0 < deb.stat().st_size < 50_000_000
+          and not any("InstallAssistant.pkg" in f or "/firmware/" in f for f in files),
           f"{deb.stat().st_size} bytes")
     check("依赖含 mesa-vulkan-drivers，不依赖固件分包，无冲突声明",
           "mesa-vulkan-drivers" in fs.get("Depends", "") and "ilinuxamd-full-firmware" not in fs.get("Depends", "")
@@ -147,6 +162,14 @@ def main() -> int:
     check("内置 GPU 组件（gpu-host、编译助手、访客 Metal 插件、第三方许可）",
           all(any(f.endswith(x) for f in files) for x in gpu_required))
 
+    py_required = [
+        "usr/lib/ilinuxamd/ilinuxamd_py/__main__.py",
+        "usr/lib/ilinuxamd/ilinuxamd_py/resources.rcc",
+        "usr/lib/ilinuxamd/ilinuxamd_py/scripts/fetch_pkg.py",
+    ]
+    check("PySide6 界面包随包（ilinuxamd_py/、图标资源、下载脚本）",
+          all(any(f.endswith(x) for f in files) for x in py_required))
+
     # 3. Validators & --edition-info & MD3 UI screenshots from the delivered DEB
     tmp_root = Path(tempfile.mkdtemp(prefix=".il-verify-", dir=str(PROJECT)))
     try:
@@ -160,9 +183,20 @@ def main() -> int:
             va = run(["appstreamcli", "validate", str(meta)], check_rc=False)
             check("appstreamcli validate 通过", va.returncode == 0)
 
+        exe_file = ext / "usr/bin/ilinuxamd"
+        exe_txt = exe_file.read_text(encoding="utf-8", errors="ignore") if exe_file.is_file() else ""
+        dep_txt = fs.get("Depends", "")
+        check("DEB 入口为 PySide6 启动脚本，依赖含 python3-pyside6.* 与 qt6-svg-plugins",
+              "python3 -m ilinuxamd_py" in exe_txt
+              and (ext / "usr/lib/ilinuxamd/ilinuxamd_py/__main__.py").is_file()
+              and (ext / "usr/lib/ilinuxamd/ilinuxamd_py/resources.rcc").is_file()
+              and all(x in dep_txt for x in ("python3-pyside6.qtcore", "python3-pyside6.qtgui",
+                                             "python3-pyside6.qtwidgets", "qt6-svg-plugins")),
+              dep_txt[:140])
+
         p_info = run([str(ext / "usr/bin/ilinuxamd"), "--edition-info"])
         info = json.loads(p_info.stdout)
-        check("--edition-info 标识为单一 iLinuxAMD 且版本 00.10",
+        check("--edition-info 标识为单一 iLinuxAMD 且版本 00.11",
               info.get("productName") == "iLinuxAMD" and info.get("packageName") == "ilinuxamd"
               and info.get("fullEdition") is False and info.get("version") == APP_VERSION,
               f"{info.get('productName')} v{info.get('version')}")
@@ -177,6 +211,8 @@ def main() -> int:
         ui_env = dict(os.environ)
         ui_env["XDG_CONFIG_HOME"] = str(tmp_root / "ui-cfg")
         ui_env["XDG_DATA_HOME"] = str(tmp_root / "ui-data")
+        if not ui_env.get("DISPLAY") and not ui_env.get("WAYLAND_DISPLAY"):
+            ui_env["QT_QPA_PLATFORM"] = "offscreen"
         run([str(ext / "usr/bin/ilinuxamd"), "--no-start", "--guide-step", "4",
              "--grab", str(tmp_root / "firmware-select.png"), "--grab-delay", "1500"], timeout=30, env=ui_env)
         fw_shot = docs_img / "firmware-page-select.png"
@@ -187,7 +223,7 @@ def main() -> int:
         subprocess.run(["cp", str(tmp_root / "storage.png"), str(st_shot)], check=False)
         fw_sz = fw_shot.stat().st_size if fw_shot.is_file() else 0
         st_sz = st_shot.stat().st_size if st_shot.is_file() else 0
-        check("从交付 DEB 启动 MD3 界面并截图正常（固件页与存储管理页）",
+        check("从交付 DEB 启动 Qt Widgets 界面并截图正常（固件页与存储管理页）",
               fw_sz > 50_000 and st_sz > 50_000, f"firmware={fw_sz}, storage={st_sz}")
     finally:
         clean_tree(tmp_root)
@@ -233,9 +269,14 @@ def main() -> int:
         rc = proc.wait(timeout=60)
         sz = shot.stat().st_size if shot.is_file() else 0
         check("到点正常退出（rc=0）且实屏抓图为真实桌面", rc == 0 and sz > 200_000, f"rc={rc}, size={sz}")
-        time.sleep(2)
-        check("关闭后无残留 ikernel / gpu-host 进程",
-              procs_matching(str(kbin)) == 0 and procs_matching(str(gbin)) == 0)
+        left: list[str] = []
+        deadline = time.monotonic() + 8.0
+        while time.monotonic() < deadline:
+            left = proc_exes_matching(str(kbin)) + proc_exes_matching(str(gbin))
+            if not left:
+                break
+            time.sleep(0.25)
+        check("关闭后无残留 ikernel / gpu-host 进程", not left, "; ".join(left)[:160])
         if sz > 200_000:
             subprocess.run(["cp", str(shot), str(PROJECT / "docs" / "images" / "std-desktop.png")], check=False)
     finally:

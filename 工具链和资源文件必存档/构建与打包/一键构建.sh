@@ -2,9 +2,12 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # iLinuxAMD 一键可复现构建（免 root）
 # 用法：
-#   bash 工具链和资源文件必存档/构建与打包/一键构建.sh              # 只编译引擎和宿主（快）
+#   bash 工具链和资源文件必存档/构建与打包/一键构建.sh              # 只编译引擎与图标资源（快）
 #   bash 工具链和资源文件必存档/构建与打包/一键构建.sh --packages   # 编译并打包：软件包/ilinuxamd_<版本>_amd64.deb + 系统包/InstallAssistant.pkg
 #   bash 工具链和资源文件必存档/构建与打包/一键构建.sh --verify     # 编译、打包并运行完整验收
+#
+# 宿主界面是 工程区域/engine/apfelkern/ilinuxamd_py/ 下的 PySide6 源码，随包直接复制，
+# 不需要编译；C++ 旧宿主（shell/、ilinuxamd/）仍在源码树中作为参考，默认不构建。
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -26,9 +29,15 @@ export LD64="$TC/lld/ld64.lld"
 
 MODE="${1:-compile}"
 
-echo "== 1/4 编译 Qt 窗口宿主（单一目标 ilinuxamd）与 stub"
+echo "== 1/4 编译 ikernel-stub 并编译界面图标资源（宿主界面为 PySide6 源码 ilinuxamd_py/，无需编译）"
 cmake -S "$SRC" -B "$SRC/build" -G Ninja -DCMAKE_BUILD_TYPE=Release
-cmake --build "$SRC/build"
+cmake --build "$SRC/build" --target ikernel-stub
+if [ -f "$SRC/ilinuxamd_py/resources.rcc" ]; then
+  python3 "$SRC/ilinuxamd_py/build_resources.py" \
+    || echo "rcc 工具不可用，沿用已有 resources.rcc（需要重新编译图标时安装 qt6-base-dev-tools 或 pyside6-tools）"
+else
+  python3 "$SRC/ilinuxamd_py/build_resources.py"
+fi
 
 echo "== 2/4 编译 x86_64 ikernel 与 p0probe（NDK 静态 bionic）"
 sh "$SRC/scripts/build-kernel.sh"

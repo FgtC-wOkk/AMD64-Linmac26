@@ -8,7 +8,7 @@
 namespace il {
 
 #ifndef ILINUXAMD_VERSION
-#define ILINUXAMD_VERSION "00.10"
+#define ILINUXAMD_VERSION "00.11"
 #endif
 
 inline const QString kProductName = QStringLiteral("iLinuxAMD");

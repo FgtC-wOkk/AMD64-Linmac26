@@ -26,6 +26,21 @@ INSTALLER_URL = ("https://swcdn.apple.com/content/downloads/02/21/142-54128-A_OW
 _CHUNK = 4 * 1024 * 1024
 
 
+def fetch_script() -> str:
+    """Locate fetch_pkg.py: bundled inside the package when installed, else the source tree."""
+    pkg = str(edition.package_dir())
+    apf = edition.apfelkern_dir()
+    cands = [
+        os.path.join(pkg, "scripts", "fetch_pkg.py"),
+        os.path.join(str(apf), "scripts", "fetch_pkg.py"),
+        os.path.join(str(apf.parent.parent), "scripts", "fetch_pkg.py"),
+    ]
+    for c in cands:
+        if os.path.isfile(c):
+            return c
+    return ""
+
+
 def sha256_file(path: str, status_cb=None, abort: dict | None = None) -> tuple[str, str]:
     """Hash a file in chunks; returns (hexdigest, error). status_cb(done, total)."""
     try:
@@ -146,8 +161,8 @@ class DownloadThread(QtCore.QThread):
             self._proc.terminate()
 
     def run(self) -> None:
-        script = os.path.join(str(edition.apfelkern_dir().parent.parent), "scripts", "fetch_pkg.py")
-        if not os.path.isfile(script):
+        script = fetch_script()
+        if not script:
             self.failed.emit(edition.tr("找不到下载脚本 fetch_pkg.py", "Download script fetch_pkg.py not found"))
             return
         out = self.dest + ".download"

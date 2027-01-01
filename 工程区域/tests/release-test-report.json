@@ -1,7 +1,7 @@
 {
-  "version": "00.10",
-  "passed": 19,
-  "total": 19,
+  "version": "00.11",
+  "passed": 21,
+  "total": 21,
   "results": [
     {
       "name": "交付根目录精确为 软件包/、系统包/、SHA256SUMS",
@@ -11,7 +11,7 @@
     {
       "name": "软件包/ 内精确只有一个当前主程序 DEB（无子目录、无旧版本残留）",
       "ok": true,
-      "detail": "['ilinuxamd_00.10_amd64.deb']"
+      "detail": "['ilinuxamd_00.11_amd64.deb']"
     },
     {
       "name": "系统包/ 内精确只有 InstallAssistant.pkg（无子目录、无旧版本残留）",
@@ -24,14 +24,14 @@
       "detail": "all hygiene checks passed"
     },
     {
-      "name": "包名/版本/架构正确（ilinuxamd 00.10 amd64）",
+      "name": "包名/版本/架构正确（ilinuxamd 00.11 amd64）",
       "ok": true,
       "detail": ""
     },
     {
       "name": "主程序为小 DEB（<50MB，不含固件）",
       "ok": true,
-      "detail": "21227424 bytes"
+      "detail": "20897340 bytes"
     },
     {
       "name": "依赖含 mesa-vulkan-drivers，不依赖固件分包，无冲突声明",
@@ -40,6 +40,11 @@
     },
     {
       "name": "内置 GPU 组件（gpu-host、编译助手、访客 Metal 插件、第三方许可）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "PySide6 界面包随包（ilinuxamd_py/、图标资源、下载脚本）",
       "ok": true,
       "detail": ""
     },
@@ -54,19 +59,24 @@
       "detail": ""
     },
     {
-      "name": "--edition-info 标识为单一 iLinuxAMD 且版本 00.10",
+      "name": "DEB 入口为 PySide6 启动脚本，依赖含 python3-pyside6.* 与 qt6-svg-plugins",
       "ok": true,
-      "detail": "iLinuxAMD v00.10"
+      "detail": "libc6 (>= 2.34), libgcc-s1 (>= 3.0), libstdc++6 (>= 9), python3 (>= 3.10), python3-pyside6.qtcore (>= 6.4), python3-pyside6.qtgui (>= 6.4), "
+    },
+    {
+      "name": "--edition-info 标识为单一 iLinuxAMD 且版本 00.11",
+      "ok": true,
+      "detail": "iLinuxAMD v00.11"
     },
     {
       "name": "网络诊断命令可用（接口 / DNS / HTTPS 分项报告）",
       "ok": true,
-      "detail": "网络接口 · wlp1s0 (192.168.5.182) · lxcbr0 (10.0.3.1) · docker0 (172.17.0.1) | DNS · 通过 — example.com → 172.66.147.243, 104.20.23.154, 2606:4700:10::6814:179a, 2606:4700:10::ac42:93f3 "
+      "detail": "网络接口 · wlp1s0 (192.168.5.182) · lxcbr0 (10.0.3.1) · docker0 (172.17.0.1) | DNS · 通过 — example.com → 172.66.147.243, 104.20.23.154, 2606:4700:10::ac42:93f3, 2606:4700:10::6814:179a "
     },
     {
-      "name": "从交付 DEB 启动 MD3 界面并截图正常（固件页与存储管理页）",
+      "name": "从交付 DEB 启动 Qt Widgets 界面并截图正常（固件页与存储管理页）",
       "ok": true,
-      "detail": "firmware=124905, storage=141836"
+      "detail": "firmware=73292, storage=97899"
     },
     {
       "name": "独立系统包在 系统包/InstallAssistant.pkg，大小与 SHA-256 正确",
@@ -86,12 +96,12 @@
     {
       "name": "从交付 DEB 启动后 ikernel 与 gpu-host 在运行",
       "ok": true,
-      "detail": "ikernel=164, gpu-host=1"
+      "detail": "ikernel=165, gpu-host=1"
     },
     {
       "name": "到点正常退出（rc=0）且实屏抓图为真实桌面",
       "ok": true,
-      "detail": "rc=0, size=1118170"
+      "detail": "rc=0, size=1054142"
     },
     {
       "name": "关闭后无残留 ikernel / gpu-host 进程",
