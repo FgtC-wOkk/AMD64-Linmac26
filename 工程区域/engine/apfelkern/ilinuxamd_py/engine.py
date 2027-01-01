@@ -31,6 +31,7 @@ def find_helper(name: str) -> str:
     engine = apf.parent
     cands += [
         str(apf / "build" / "kernel" / name),
+        str(apf / "build" / "guest-session" / name),
         str(apf / "build" / name),
         str(apf / "build" / "host" / name),
         str(engine / "gpu-host" / "bin" / name),
@@ -81,7 +82,8 @@ class HostEngine(QtCore.QObject):
     def running(self) -> bool:
         return self.kernel is not None and self.kernel.poll() is None
 
-    def start(self, config: HostConfig, kernel_override: str = "", stub_demo: bool = False) -> bool:
+    def start(self, config: HostConfig, kernel_override: str = "", stub_demo: bool = False,
+              allow_gpu: bool = True) -> bool:
         if self.running:
             self.stop()
         kernel = kernel_override or find_helper("ikernel")
@@ -105,11 +107,20 @@ class HostEngine(QtCore.QObject):
             args += ["--refresh", str(config.refresh)]
         if config.log_cats:
             args += ["--log", ",".join(config.log_cats)]
+        share_place = "/Users/darwin/Desktop/Shared"
+        if not is_stub and os.path.isdir(root):
+            if config.share and os.path.isdir(config.share):
+                args += ["--share", config.share, share_place]
+            else:
+                try:
+                    os.rmdir(os.path.join(root, share_place.lstrip("/")))
+                except OSError:
+                    pass
 
         logs_dir = os.path.join(edition.data_dir(), "logs")
         os.makedirs(logs_dir, exist_ok=True)
         log_path = os.path.join(logs_dir, "kernel-boot.log")
-        need_gpu = config.gpu and not is_stub and _is_exec(find_helper("gpu-host"))
+        need_gpu = config.gpu and allow_gpu and not is_stub and _is_exec(find_helper("gpu-host"))
         if need_gpu:
             self.gpu_socket = f"@ilinuxamd-gpu-{os.getpid()}"
             gpu_bin = find_helper("gpu-host")

@@ -25,8 +25,11 @@ PySide6 + Qt Widgets + Fusion** 实现。整套外观由应用自己掌控：一
 | `main_window.py` | 主窗口：主页（启动/设置/向导入口与状态）、屏幕页（画面 + 顶部控制拉柄）、生命周期与窗口自适应。 |
 | `panel_link.py` | `IDFB/IDPW` 面板链路（Python socket + `QtCore.QSocketNotifier`，不依赖 QtNetwork）与 `ScreenView`（保持宽高比绘制、指针/键盘/滚轮注入、焦点离开释放按键）。 |
 | `engine.py` | 查找 `ikernel` / `gpu-host` 并启动：独立进程组、`@ilinuxamd-gpu-<pid>` 抽象套接字、日志写入 `<data>/logs/kernel-boot.log`、退出时整组终止。 |
-| `setup_guide.py` | 首次设置向导 6 步：欢迎 → 设备检查 → 图形（GPU 开关）→ 后台运行 → macOS 26 固件（导入系统包，带进度）→ 首次启动。 |
-| `settings_dialog.py` | 设置对话框 9 页：设备、显示与图形、导航与输入、应用与文件、存储与数据、语言、硬件与权限、反馈与诊断、关于与更新。 |
+| `setup_guide.py` | 首次设置向导 6 步：欢迎 → 设备检查 → 图形（GPU 开关）→ 后台运行 → macOS 26 固件（导入/下载/校验/准备系统，带进度）→ 首次启动。 |
+| `settings_dialog.py` | 设置对话框 9 页（含侧栏搜索过滤）：设备、显示与图形、导航与输入、应用与文件、存储与数据、语言、硬件与权限、反馈与诊断、关于与更新。 |
+| `system_components.py` | 准备根辅助：`ensure_gpu_bundle`（复制访客 Metal 插件到 `Library/GPUBundles` 并写 `user.com.apple.rootless` xattr）、`ensure_app_components`（App cryptex 补全、Applications 模板、`fwprep intel -fix/-dock/-launchd`）、`apply_guest_locale`（写入中英文 `GlobalPreferences`）。 |
+| `firmware.py` | macOS 26.7.3（25G342）安装包常量、大小与 SHA-256 校验、`ImportThread` 导入、`DownloadThread` 在线下载（调用 `scripts/fetch_pkg.py` 多连接续传后校验）。 |
+| `clipboard_share.py` | 通过访客 `Library/Caches/Apfelkern` 的 `to-guest`/`to-host` 文件同步文本剪贴板（与访客会话剪贴板循环对应）。 |
 | `network_check.py` | 接口 / DNS / HTTPS 诊断（`ip`、`socket.getaddrinfo`、`curl`），输出格式与 C++ 版一致。 |
 | `edition.py` | 版本、产品标识、默认路径与中英文文案助手 `tr()`。 |
 | `build_resources.py` | 把 `resources.qrc` 编译为 `resources.rcc`。 |
@@ -57,10 +60,13 @@ python3 -m ilinuxamd_py --network-check
 
 ## 已实现与待对齐
 
-已实现：外观主题系统（深/浅）、主页、设置 9 页、设置向导 6 步、面板链路与画面显示、指针/键盘/
-滚轮注入、内核与 gpu-host 启动/停止/重启、标准配置文件兼容、网络诊断、命令行契约、qrc 图标。
+已实现：外观主题系统（深/浅）、主页、设置 9 页（含搜索过滤）、设置向导 6 步、面板链路与画面显示、
+指针/键盘/滚轮注入、内核与 gpu-host 启动/停止/重启、标准配置文件兼容、网络诊断、命令行契约、
+qrc 图标、在线固件下载（多连接续传）与 SHA-256 校验、本地固件导入、首次准备流程（`fwprep intel
+-root … -session … <pkg>`，解析 `step`/`progress` 并显示阶段与进度）、GPU bundle 同步与 rootless
+xattr、App cryptex/Applications 补全与 `fwprep -fix/-dock/-launchd`、访客语言写入、文本剪贴板
+共享、共享文件夹挂载参数（`--share <dir> /Users/darwin/Desktop/Shared`）、拖入文件到画面
+（`.dmg/.xip` 调 `fwprep app -root <root> <image>` 安装，失败或其他文件复制到访客桌面并自动避让重名）。
 
-待从 C++ 宿主迁移对齐：在线固件下载（`FirmwareWorker`）、固件 SHA-256 校验、
-`ensureGpuBundle` / `ensureAppComponents`（App cryptex 补全与 `fwprep -fix`）、访客语言偏好写入
-（`GuestLocale`）、剪贴板共享、共享文件夹挂载、拖入文件安装应用、设置搜索、首次准备流程
-（`fwprep intel -p`）。在这些对齐前，交付包继续使用 C++ 宿主入口。
+尚未迁移：构建与打包入口切换（`一键构建.sh`/`build_deb.py` 目前仍打包 C++ 宿主；切换时需处理 DEB
+对 PySide6 的依赖或自带 Qt 库，并让 `verify_release.py` 的画面/截图检查针对新界面更新）。

@@ -192,6 +192,8 @@ def _hid_usage(key: int) -> int:
 class ScreenView(QtWidgets.QWidget):
     """Shows the guest picture (kept aspect) and forwards pointer/keyboard/wheel input."""
 
+    filesDropped = QtCore.Signal(list)
+
     def __init__(self, link: PanelLink, parent: QtWidgets.QWidget | None = None) -> None:
         super().__init__(parent)
         self.link = link
@@ -206,6 +208,7 @@ class ScreenView(QtWidgets.QWidget):
         self.overlay: QtWidgets.QWidget | None = None
         self.setFocusPolicy(QtCore.Qt.FocusPolicy.StrongFocus)
         self.setMouseTracking(True)
+        self.setAcceptDrops(True)
         self.setMinimumSize(320, 200)
         self.setAttribute(QtCore.Qt.WidgetAttribute.WA_OpaquePaintEvent, True)
 
@@ -358,3 +361,28 @@ class ScreenView(QtWidgets.QWidget):
 
     def focusNextPrevChild(self, _next: bool) -> bool:
         return False
+
+    # --- files dragged from the host desktop onto the guest picture ---------
+    @staticmethod
+    def _local_files(mime: QtCore.QMimeData) -> list[str]:
+        if not mime.hasUrls():
+            return []
+        return [u.toLocalFile() for u in mime.urls() if u.isLocalFile()]
+
+    def dragEnterEvent(self, e: QtGui.QDragEnterEvent) -> None:
+        if self._local_files(e.mimeData()):
+            e.setDropAction(QtCore.Qt.DropAction.CopyAction)
+            e.accept()
+
+    def dragMoveEvent(self, e: QtGui.QDragMoveEvent) -> None:
+        if self._local_files(e.mimeData()):
+            e.setDropAction(QtCore.Qt.DropAction.CopyAction)
+            e.accept()
+
+    def dropEvent(self, e: QtGui.QDropEvent) -> None:
+        paths = self._local_files(e.mimeData())
+        if not paths:
+            return
+        e.setDropAction(QtCore.Qt.DropAction.CopyAction)
+        e.accept()
+        self.filesDropped.emit(paths)

@@ -7,11 +7,12 @@ import glob
 import os
 import platform
 import shutil
+import subprocess
 import threading
 
 from PySide6 import QtCore, QtGui, QtWidgets
 
-from . import edition, icons, widgets
+from . import edition, firmware, icons, system_components, widgets
 from .config import HostConfig
 from .engine import find_helper
 
@@ -19,38 +20,88 @@ STEP_WELCOME, STEP_DEVICE, STEP_GPU, STEP_BACKGROUND, STEP_FIRMWARE, STEP_FIRSTB
 STEP_COUNT = 6
 
 
-class FirmwareImportThread(QtCore.QThread):
-    progress = QtCore.Signal(int)
+_PREP_STAGES = {
+    "system": ("正在解包系统", "Unpacking the system"),
+    "links": ("正在建立系统链接", "Making the links of the system"),
+    "cryptex": ("正在解包系统组件", "Unpacking the system components"),
+    "cache": ("正在准备共享缓存", "Preparing the shared cache"),
+    "registry": ("正在生成硬件描述", "Generating the hardware description"),
+    "data": ("正在建立数据卷", "Making the data volume"),
+    "session": ("正在安装会话组件", "Installing the session component"),
+}
+
+
+class PrepareThread(QtCore.QThread):
+    """Run `fwprep intel -root <root>.part -session <apfelkern-session> <pkg>` and move the
+    prepared root into place, then install the guest GPU bundle."""
+    progress = QtCore.Signal(int)  # 0..100; -1 means busy/unknown
+    stage = QtCore.Signal(str)
+    detail = QtCore.Signal(str)
     done = QtCore.Signal(str)
     failed = QtCore.Signal(str)
 
-    def __init__(self, source: str, dest: str, parent: QtCore.QObject | None = None) -> None:
+    def __init__(self, root: str, fwprep: str, session: str, pkg: str, log_dir: str,
+                 parent: QtCore.QObject | None = None) -> None:
         super().__init__(parent)
-        self.source = source
-        self.dest = dest
+        self.root = root
+        self.part_root = root + ".part"
+        self.fwprep = fwprep
+        self.session = session
+        self.pkg = pkg
+        self.log_path = os.path.join(log_dir, "prepare.log")
 
     def run(self) -> None:
-        tmp = self.dest + ".part"
+        shutil.rmtree(self.part_root, ignore_errors=True)
+        os.makedirs(os.path.dirname(self.part_root), exist_ok=True)
+        os.makedirs(os.path.dirname(self.log_path), exist_ok=True)
+        errors = ""
+        rc = -1
         try:
-            total = os.path.getsize(self.source)
-            os.makedirs(os.path.dirname(self.dest), exist_ok=True)
-            copied = 0
-            with open(self.source, "rb") as src, open(tmp, "wb") as dst:
-                while True:
-                    chunk = src.read(4 * 1024 * 1024)
-                    if not chunk:
-                        break
-                    dst.write(chunk)
-                    copied += len(chunk)
-                    if total:
-                        self.progress.emit(int(copied * 100 / total))
-            os.replace(tmp, self.dest)
-            self.done.emit(self.dest)
+            with open(self.log_path, "a", encoding="utf-8") as log:
+                log.write("=== fwprep intel ===\n")
+                log.flush()
+                proc = subprocess.Popen(
+                    [self.fwprep, "intel", "-root", self.part_root, "-session", self.session, self.pkg],
+                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, bufsize=1)
+                assert proc.stdout is not None and proc.stderr is not None
+                for line in proc.stdout:
+                    words = line.strip().split()
+                    if len(words) == 2 and words[0] == "step":
+                        zh, en = _PREP_STAGES.get(words[1], ("正在准备…", "Preparing…"))
+                        self.stage.emit(edition.tr(zh, en))
+                        self.progress.emit(-1)
+                        self.detail.emit("")
+                    elif len(words) == 3 and words[0] == "progress":
+                        try:
+                            a, b = int(words[1]), int(words[2])
+                        except ValueError:
+                            continue
+                        if b > 0:
+                            self.progress.emit(max(0, min(1000, a * 1000 // b)) * 100 // 1000)
+                            self.detail.emit(f"{_human_bytes(a)} / {_human_bytes(b)}")
+                        else:
+                            self.detail.emit(edition.tr("已处理 %s", "Processed %s") % _human_bytes(a))
+                    elif line.strip():
+                        self.detail.emit(line.strip()[:160])
+                err = proc.stderr.read()
+                if err:
+                    errors = err[-4000:]
+                    log.write(err)
+                rc = proc.wait()
+            if rc == 0 and not os.path.exists(self.root):
+                if os.path.exists(self.part_root):
+                    try:
+                        os.rename(self.part_root, self.root)
+                    except OSError:
+                        shutil.move(self.part_root, self.root)
+                if os.path.isfile(os.path.join(self.root, "sbin", "launchd")):
+                    system_components.ensure_gpu_bundle(self.root)
+                    self.done.emit(self.root)
+                    return
+            shutil.rmtree(self.part_root, ignore_errors=True)
+            self.failed.emit(errors.strip()[-500:] or edition.tr(
+                "fwprep 异常退出（退出码 {n}）", "fwprep failed (exit code {n})").format(n=rc))
         except OSError as e:
-            try:
-                os.remove(tmp)
-            except OSError:
-                pass
             self.failed.emit(str(e))
 
 
@@ -69,7 +120,9 @@ class SetupGuide(QtWidgets.QWidget):
         super().__init__(parent)
         self.config = config
         self.step = STEP_WELCOME
-        self._import_thread: FirmwareImportThread | None = None
+        self._import_thread: firmware.ImportThread | None = None
+        self._download_thread: firmware.DownloadThread | None = None
+        self._prep_thread: PrepareThread | None = None
 
         root = widgets.vbox(self, spacing=0)
         top = QtWidgets.QWidget()
@@ -295,11 +348,14 @@ class SetupGuide(QtWidgets.QWidget):
         card.body.addWidget(self.fw_progress)
         btns = widgets.hbox(spacing=10)
         self.fw_import_btn = widgets.button(edition.tr("导入系统包文件…", "Import installer file…"),
-                                            "primary", "import", self._import_firmware)
+                                            None, "import", self._import_firmware)
         self.fw_download_btn = widgets.button(edition.tr("从 Apple 下载…", "Download from Apple…"),
-                                              icon_name="download", handler=self._download_firmware)
+                                              None, "download", self._download_firmware)
+        self.fw_prepare_btn = widgets.button(edition.tr("开始准备 macOS 26", "Prepare macOS 26"),
+                                             "primary", "play", self._start_prepare)
         btns.addWidget(self.fw_import_btn)
         btns.addWidget(self.fw_download_btn)
+        btns.addWidget(self.fw_prepare_btn)
         btns.addStretch(1)
         card.body.addLayout(btns)
         page.body.addWidget(card)
@@ -310,20 +366,42 @@ class SetupGuide(QtWidgets.QWidget):
         page.body.addStretch(1)
         return page
 
+    def _busy(self) -> bool:
+        return any(t is not None and t.isRunning()
+                   for t in (self._import_thread, self._download_thread, self._prep_thread))
+
+    def _set_progress(self, value: int) -> None:
+        self.fw_progress.setVisible(True)
+        if value < 0:
+            self.fw_progress.setRange(0, 0)
+        else:
+            self.fw_progress.setRange(0, 100)
+            self.fw_progress.setValue(value)
+
     def _refresh_firmware(self) -> None:
         path = self.config.installer_path()
         self.fw_path.setText(path)
-        if os.path.isfile(path):
-            size = os.path.getsize(path)
+        has_pkg = os.path.isfile(path)
+        prepared = os.path.isfile(os.path.join(self.config.effective_root(), "sbin", "launchd"))
+        busy = self._busy()
+        if has_pkg:
             widgets.set_badge(self.fw_badge, edition.tr("已就绪", "Ready"), "ok")
-            self.fw_detail.setText(_human_bytes(size))
+            self.fw_detail.setText(_human_bytes(os.path.getsize(path)))
         else:
             widgets.set_badge(self.fw_badge, edition.tr("尚未准备", "Not found"), "warn")
             self.fw_detail.setText(edition.tr("还没有导入系统包；可点击下方按钮导入 Apple 的 InstallAssistant.pkg。",
                                               "No installer yet; import Apple's InstallAssistant.pkg with the button below."))
+        self.fw_import_btn.setEnabled(not busy)
+        self.fw_download_btn.setEnabled(not busy)
+        if prepared:
+            self.fw_prepare_btn.setText(edition.tr("系统已准备", "System prepared"))
+            self.fw_prepare_btn.setEnabled(False)
+        else:
+            self.fw_prepare_btn.setText(edition.tr("开始准备 macOS 26", "Prepare macOS 26"))
+            self.fw_prepare_btn.setEnabled(not busy and has_pkg)
 
     def _import_firmware(self) -> None:
-        if self._import_thread is not None and self._import_thread.isRunning():
+        if self._busy():
             return
         src, _ = QtWidgets.QFileDialog.getOpenFileName(
             self, edition.tr("选择 macOS 26 系统包", "Choose the macOS 26 installer"), "",
@@ -331,16 +409,16 @@ class SetupGuide(QtWidgets.QWidget):
         if not src:
             return
         dest = self.config.installer_path()
-        self.fw_progress.setVisible(True)
-        self.fw_progress.setValue(0)
+        self._set_progress(0)
         widgets.set_badge(self.fw_badge, edition.tr("正在导入…", "Importing…"), "muted")
-        self.fw_detail.setText(edition.tr("正在复制到应用数据目录…", "Copying into the application data folder…"))
         self.fw_import_btn.setEnabled(False)
-        th = FirmwareImportThread(src, dest, self)
-        th.progress.connect(self.fw_progress.setValue)
+        self.fw_download_btn.setEnabled(False)
+        self.fw_prepare_btn.setEnabled(False)
+        th = firmware.ImportThread(src, dest, self)
+        th.progress.connect(self._set_progress)
+        th.status.connect(self.fw_detail.setText)
         th.done.connect(self._import_done)
         th.failed.connect(self._import_failed)
-        th.finished.connect(lambda: self.fw_import_btn.setEnabled(True))
         self._import_thread = th
         th.start()
 
@@ -352,14 +430,73 @@ class SetupGuide(QtWidgets.QWidget):
         self.fw_progress.setVisible(False)
         widgets.set_badge(self.fw_badge, edition.tr("导入失败", "Import failed"), "bad")
         self.fw_detail.setText(message)
+        self._refresh_firmware()
 
     def _download_firmware(self) -> None:
-        QtWidgets.QMessageBox.information(
-            self, edition.tr("从 Apple 下载", "Download from Apple"),
-            edition.tr("在线获取 InstallAssistant.pkg 的下载模块将在固件迁移阶段接入；\n"
-                       "目前请从 Apple 官方渠道获取 InstallAssistant.pkg，然后使用“导入系统包文件…”。",
-                       "The online downloader for InstallAssistant.pkg will be connected in the firmware migration; "
-                       "for now obtain InstallAssistant.pkg from Apple and use \"Import installer file…\"."))
+        if self._busy():
+            return
+        dest = self.config.installer_path()
+        self._set_progress(-1)
+        widgets.set_badge(self.fw_badge, edition.tr("正在下载…", "Downloading…"), "muted")
+        self.fw_detail.setText(edition.tr("正在连接 Apple…", "Connecting to Apple…"))
+        self.fw_import_btn.setEnabled(False)
+        self.fw_download_btn.setEnabled(False)
+        self.fw_prepare_btn.setEnabled(False)
+        th = firmware.DownloadThread(dest, self.config.download_connections, self)
+        th.progress.connect(self._set_progress)
+        th.status.connect(self.fw_detail.setText)
+        th.done.connect(self._import_done)
+
+        def failed(message: str) -> None:
+            self.fw_progress.setVisible(False)
+            widgets.set_badge(self.fw_badge, edition.tr("下载失败", "Download failed"), "bad")
+            self.fw_detail.setText(message)
+            self._refresh_firmware()
+        th.failed.connect(failed)
+        self._download_thread = th
+        th.start()
+
+    def _start_prepare(self) -> None:
+        if self._busy():
+            return
+        pkg = self.config.installer_path()
+        if not os.path.isfile(pkg):
+            return
+        root = self.config.effective_root()
+        if os.path.isfile(os.path.join(root, "sbin", "launchd")):
+            self._refresh_firmware()
+            return
+        fwprep = find_helper("fwprep")
+        session = find_helper("apfelkern-session")
+        if not fwprep or not session:
+            self._prepare_failed(edition.tr("缺少准备工具（fwprep 或会话程序）。请确认安装包完整。",
+                                            "Preparation helpers (fwprep or apfelkern-session) are missing."))
+            return
+        self._set_progress(-1)
+        widgets.set_badge(self.fw_badge, edition.tr("正在准备…", "Preparing…"), "muted")
+        self.fw_import_btn.setEnabled(False)
+        self.fw_download_btn.setEnabled(False)
+        self.fw_prepare_btn.setEnabled(False)
+        th = PrepareThread(root, fwprep, session, pkg, os.path.join(edition.data_dir(), "logs"), self)
+        th.stage.connect(self.fw_detail.setText)
+        th.detail.connect(lambda text: self.fw_detail.setText(text) if text else None)
+        th.progress.connect(self._set_progress)
+        th.done.connect(self._prepare_done)
+        th.failed.connect(self._prepare_failed)
+        self._prep_thread = th
+        th.start()
+
+    def _prepare_done(self, _root: str) -> None:
+        self.fw_progress.setVisible(False)
+        widgets.set_badge(self.fw_badge, edition.tr("已准备", "Prepared"), "ok")
+        self._refresh_firmware()
+        self._refresh_step()
+
+    def _prepare_failed(self, message: str) -> None:
+        self.fw_progress.setVisible(False)
+        widgets.set_badge(self.fw_badge, edition.tr("准备失败", "Preparation failed"), "bad")
+        self.fw_detail.setText(message)
+        self._refresh_firmware()
 
     def _page_firstboot(self) -> QtWidgets.QWidget:
         page = widgets.ScrollPage()

@@ -39,6 +39,11 @@ class SettingsDialog(QtWidgets.QDialog):
         sl.setContentsMargins(14, 20, 14, 14)
         sl.setSpacing(10)
         sl.addWidget(widgets.label(edition.tr("设置", "Settings"), "pageTitle"))
+        self.search = QtWidgets.QLineEdit()
+        self.search.setPlaceholderText(edition.tr("搜索设置项", "Search settings"))
+        self.search.setClearButtonEnabled(True)
+        self.search.textChanged.connect(self._filter_nav)
+        sl.addWidget(self.search)
         self.nav = QtWidgets.QListWidget()
         self.nav.setIconSize(QtCore.QSize(18, 18))
         self.nav.setSpacing(2)
@@ -93,6 +98,20 @@ class SettingsDialog(QtWidgets.QDialog):
     def _open_dir(self, path: str) -> None:
         if path and os.path.isdir(path):
             QtGui.QDesktopServices.openUrl(QtCore.QUrl.fromLocalFile(path))
+
+    def _filter_nav(self, text: str) -> None:
+        q = text.strip().lower()
+        current = self.nav.currentRow()
+        first_visible = -1
+        for i in range(self.nav.count()):
+            item = self.nav.item(i)
+            key = str(item.data(QtCore.Qt.ItemDataRole.UserRole))
+            match = not q or q in item.text().lower() or q in key
+            item.setHidden(not match)
+            if match and first_visible < 0:
+                first_visible = i
+        if first_visible >= 0 and self.nav.item(current) is not None and self.nav.item(current).isHidden():
+            self.nav.setCurrentRow(first_visible)
 
     def _combo(self, items: list[tuple[str, object]], current=None) -> QtWidgets.QComboBox:
         cb = QtWidgets.QComboBox()
