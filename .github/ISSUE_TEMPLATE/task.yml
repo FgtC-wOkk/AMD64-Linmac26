@@ -1,0 +1,76 @@
+name: 工程任务
+description: 结构性整改、契约落地、验收门或治理任务（不要附任何 Apple 固件、系统包或令牌）
+labels: [type/refactor]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        提交前先读 `工程区域/docs/Git工作流规范.md`、`AGENTS.md` 与 `工程区域/docs/根因收口与契约化方案.md`；
+        任务按 Issue → 分支 → 提交 → PR → Squash 合并推进。以下内容**不得**包含 Apple 固件、
+        `InstallAssistant.pkg`、解包系统根、plist、设备树或访问令牌。
+
+  - type: textarea
+    id: goal
+    attributes:
+      label: 目标
+      description: 要解决的问题与期望结果（只写可核验事实）
+    validations:
+      required: true
+
+  - type: textarea
+    id: scope
+    attributes:
+      label: 范围
+      description: 负责的文件或模块、明确不做的内容
+      placeholder: "例如：工程区域/engine/apfelkern/tools/fwprep/...；不改内核算子"
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 验收标准
+      description: 可重放命令或可核对结果（含回归用例路径）
+      placeholder: "例如：python3 工程区域/tests/check_hygiene.py 8/8 PASS；新增用例 ..."
+    validations:
+      required: true
+
+  - type: dropdown
+    id: repair_class
+    attributes:
+      label: 修复判类
+      description: 依据《根因收口与契约化方案》第 1 节；非修复类任务选“不适用”
+      options:
+        - 不适用
+        - 根因修复
+        - 单点适配
+    validations:
+      required: true
+
+  - type: input
+    id: class_id
+    attributes:
+      label: 类登记号
+      description: 根因修复任务必填；编号规则见《根因收口与契约化方案》4.5，未分配时填“待分配”
+      placeholder: "例如：待分配 / C-..."
+    validations:
+      required: false
+
+  - type: input
+    id: depends
+    attributes:
+      label: 依赖与关联
+      description: 前置 Issue、文档章节或上游修订
+      placeholder: "例如：#8（C1）；根因收口与契约化方案 4.6"
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: compliance
+    attributes:
+      label: 合规确认
+      options:
+        - label: 内容不含 Apple 固件、InstallAssistant.pkg、解包系统根、plist、设备树或访问令牌
+          required: true
+        - label: 已核对 `AGENTS.md` 的目录纪律、红线与修复判类规则
+          required: true

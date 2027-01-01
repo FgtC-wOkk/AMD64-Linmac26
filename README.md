@@ -117,6 +117,7 @@ sh scripts/test-guest.sh                                                # 访客
 - [工程区域/docs/第二阶段规划.md](工程区域/docs/第二阶段规划.md)：第二阶段目标、开源合规要求、上游跟进与持续更新流程
 - [工程区域/docs/开发历程.md](工程区域/docs/开发历程.md)：第二阶段起的进展与上游核对记录
 - [工程区域/docs/根因收口与契约化方案.md](工程区域/docs/根因收口与契约化方案.md)：修复判类、根因结论、影响面与契约化整改/回归范围
+- [工程区域/docs/Git工作流规范.md](工程区域/docs/Git工作流规范.md)：以 Git 推进的规范（Issue → 分支 → 提交 → PR → Squash 合并 → 发布、标签与里程碑、轻量 CI）
 - [SECURITY.md](SECURITY.md)：安全漏洞报告与隐私说明
 - [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)：社区行为准则
 - `工程区域/docs/发行说明-vXX.XX.md`、`使用说明-vXX.XX.txt`、`检验报告-vXX.XX.md`：各版本发行与验收记录

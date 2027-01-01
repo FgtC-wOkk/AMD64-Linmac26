@@ -13,7 +13,10 @@ Checks:
     `__pycache__`, files in `.packaging-work`);
   * remediation classification (修复判类 / 根因收口) stays wired into the entry
     documents (AGENTS.md, 第二阶段规划.md, CONTRIBUTING.md) and the PR template, so
-    deleting those rules breaks the gate.
+    deleting those rules breaks the gate;
+  * the Git workflow (Git工作流规范) stays wired into AGENTS.md, CONTRIBUTING.md,
+    README.md, 工程区域/README.md, 第二阶段规划.md, the PR template and the
+    lightweight CI workflow (.github/workflows/ci.yml).
 """
 
 from __future__ import annotations
@@ -48,6 +51,9 @@ def version_of(path: Path, pattern: str) -> str:
 
 
 def main() -> int:
+    # CI checks out tracked files only; `--source-checkout` skips the checks that need
+    # ignored delivery binaries while still rejecting unexpected delivery entries.
+    source_checkout = "--source-checkout" in sys.argv[1:]
     # 1. Required documents
     required = [
         ROOT / "README.md",
@@ -66,6 +72,7 @@ def main() -> int:
         PROJECT / "docs" / "开发历程.md",
         PROJECT / "docs" / "第二阶段规划.md",
         PROJECT / "docs" / "根因收口与契约化方案.md",
+        PROJECT / "docs" / "Git工作流规范.md",
     ]
     missing = [str(p.relative_to(ROOT)) for p in required if not p.is_file()]
     check("开源文档齐全（README/LICENSE/CONTRIBUTING/THIRD_PARTY_NOTICES 与工程文档）",
@@ -131,8 +138,18 @@ def main() -> int:
 
     # 5. Delivery directory top-level shape (exact files checked by verify_release.py)
     out = ROOT / "产物作品储存与交付"
-    out_ok = out.is_dir() and {p.name for p in out.iterdir()} == {"软件包", "系统包", "SHA256SUMS"}
-    check("交付目录顶层结构符合约定", out_ok, "" if out_ok else "unexpected entries")
+    out_names = {p.name for p in out.iterdir()} if out.is_dir() else set()
+    if source_checkout:
+        # CI tracks only SHA256SUMS: the DEB and InstallAssistant.pkg are ignored binaries,
+        # so the two delivery subdirectories are absent from a source checkout. Unexpected
+        # entries are still rejected; the exact shape is mandatory in local/release checks.
+        out_ok = "SHA256SUMS" in out_names and out_names <= {"软件包", "系统包", "SHA256SUMS"}
+        out_detail = ("source checkout: delivery binaries absent" if out_ok
+                      else f"entries={sorted(out_names)}")
+    else:
+        out_ok = out_names == {"软件包", "系统包", "SHA256SUMS"}
+        out_detail = "" if out_ok else f"entries={sorted(out_names)}"
+    check("交付目录顶层结构符合约定", out_ok, out_detail)
 
     # 6. 修复判类 (remediation classification) wired into entry documents and PR
     # template — printed check 7. Deleting the rule from the docs (or dropping the
@@ -158,6 +175,39 @@ def main() -> int:
           ", ".join(missing_markers[:5])
           + (f" (+{len(missing_markers) - 5})" if len(missing_markers) > 5 else "")
           if missing_markers else f"{len(marker_docs)} files / {marker_total} markers")
+
+    # 7. Git workflow wired into entry documents, templates and lightweight CI —
+    # printed check 8. Deleting the rule from any entry point or removing the
+    # workflow file makes the gate fail.
+    git_docs = [
+        (ROOT / "AGENTS.md", ("Git工作流规范", "Closes #", "Squash", "一个分支、一个写者")),
+        (ROOT / "CONTRIBUTING.md", ("Git工作流规范", "Closes #", "Squash")),
+        (ROOT / "README.md", ("Git工作流规范",)),
+        (PROJECT / "README.md", ("Git工作流规范",)),
+        (PROJECT / "docs" / "第二阶段规划.md", ("Git工作流规范",)),
+        (ROOT / ".github" / "pull_request_template.md", ("Closes #", "轻量 CI")),
+        (PROJECT / "docs" / "Git工作流规范.md",
+         ("Issue → 分支 → 提交 → PR", "修复判类", "类登记号", "Squash and merge")),
+    ]
+    missing_git: list[str] = []
+    git_markers = 0
+    for path, markers in git_docs:
+        text = path.read_text(encoding="utf-8", errors="ignore") if path.is_file() else ""
+        for marker in markers:
+            git_markers += 1
+            if marker not in text:
+                missing_git.append(f"{path.relative_to(ROOT)}:{marker}")
+    ci_path = ROOT / ".github" / "workflows" / "ci.yml"
+    ci_text = ci_path.read_text(encoding="utf-8", errors="ignore") if ci_path.is_file() else ""
+    for marker in ("check_hygiene.py", "gofmt", "go test ./..."):
+        git_markers += 1
+        if marker not in ci_text:
+            missing_git.append(f".github/workflows/ci.yml:{marker}")
+    check("Git 工作流已接入入口文档、模板与轻量 CI",
+          not missing_git,
+          ", ".join(missing_git[:5])
+          + (f" (+{len(missing_git) - 5})" if len(missing_git) > 5 else "")
+          if missing_git else f"{len(git_docs)} files + ci.yml / {git_markers} markers")
 
     if failures:
         print(f"\nHygiene: {len(failures)} check(s) failed")

@@ -1,6 +1,6 @@
 name: 缺陷报告
 description: 报告 iLinuxAMD 的问题（不要附任何 Apple 固件、系统包或令牌）
-labels: [bug]
+labels: [type/fix]
 body:
   - type: markdown
     attributes:

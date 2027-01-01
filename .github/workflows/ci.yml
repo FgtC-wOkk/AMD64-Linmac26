@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  hygiene:
+    name: 卫生检查与脚本语法
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 仓库卫生与开源合规检查
+        run: python3 工程区域/tests/check_hygiene.py --source-checkout
+      - name: Python 语法检查
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import ast
+          roots = [Path("工程区域"), Path("工具链和资源文件必存档/构建与打包")]
+          skip = {"build", "work", ".gpu-work", ".packaging-work", "__pycache__", ".git"}
+          bad = []
+          count = 0
+          for base in roots:
+              if not base.is_dir():
+                  continue
+              for path in sorted(base.rglob("*.py")):
+                  if any(part in skip for part in path.parts):
+                      continue
+                  count += 1
+                  try:
+                      ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+                  except SyntaxError as exc:
+                      bad.append(f"{path}: {exc}")
+          print(f"Python syntax: {count} files, {len(bad)} error(s)")
+          if bad:
+              print("\n".join(bad))
+              raise SystemExit(1)
+          PY
+      - name: Shell 语法检查
+        run: |
+          set -euo pipefail
+          found=0
+          while IFS= read -r -d '' f; do
+            found=$((found + 1))
+            bash -n "$f"
+          done < <(find 工程区域 "工具链和资源文件必存档/构建与打包" -name '*.sh' \
+            -not -path '*/build/*' -not -path '*/.gpu-work/*' -not -path '*/work/*' -print0)
+          echo "Shell syntax: $found file(s) OK"
+
+  fwprep:
+    name: fwprep Go 测试
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 工程区域/engine/apfelkern/tools/fwprep
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: 工程区域/engine/apfelkern/tools/fwprep/go.mod
+          cache-dependency-path: 工程区域/engine/apfelkern/tools/fwprep/go.sum
+      - name: gofmt 检查
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
+            echo "gofmt needed:"
+            echo "$unformatted"
+            exit 1
+          fi
+      - name: go test
+        run: go test ./...
