@@ -1,3 +1,7 @@
+## 关联 Issue
+
+Closes #
+
 ## 变更摘要
 
 （做了什么、为什么、影响范围。）
@@ -13,6 +17,7 @@
 
 ## 验证
 
+- [ ] 轻量 CI 通过（`check_hygiene.py` / `fwprep` Go 测试与 `gofmt` / 脚本语法）
 - [ ] `python3 工程区域/tests/check_hygiene.py`
 - [ ] `python3 工程区域/tests/verify_release.py`（或说明为何不适用）
 - [ ] 涉及引擎/访客：`scripts/test-root.sh`（21 项）与 `scripts/test-guest.sh`（8 项）

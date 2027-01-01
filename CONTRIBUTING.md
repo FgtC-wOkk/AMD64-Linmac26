@@ -134,12 +134,19 @@ sh scripts/test-root.sh <系统根路径>
 
 ## 6. 提交与 Pull Request
 
-- 推荐分支命名：`fix/...`、`feat/...`、`docs/...`。
+- 工作流（Issue → 分支 → 提交 → PR → Squash 合并 → 发布）、标签与里程碑约定见
+  [工程区域/docs/Git工作流规范.md](工程区域/docs/Git工作流规范.md)；`main` 保持可发布，不直接提交或强推。
+- 分支从最新 `origin/main` 创建，命名 `<type>/<issue>-<slug>`（`feat/`、`fix/`、`refactor/`、`docs/`、
+  `test/`、`chore/`，如 `fix/12-mobileassetd-prune`）；一个 PR 只做一件事，合并后删除分支。
 - 提交信息用祈使句说明“做了什么与为什么”，如 `kernel: write the framebuffer VBL fields at
-  the panel refresh rate`。
-- PR 描述包含：变更摘要、验证命令与结果、已知限制或后续项；涉及 UI 时附实际运行截图。
+  the panel refresh rate`；正文关联 Issue（`Closes #N` / `Refs #N`）并写明验证方式。
+- PR 标题沿用提交主题；正文按 `.github/pull_request_template.md` 填写，包含变更摘要、验证命令与
+  结果、已知限制或后续项，并用 `Closes #N` 关联 Issue；涉及 UI 时附实际运行截图。
 - 修复类 PR 须按《工程区域/docs/根因收口与契约化方案.md》第 1 节写明判类、同类清点与回归用例，
   并给出类登记号。
+- 合并前须通过轻量 CI（`check_hygiene.py`、`fwprep` Go 测试与脚本语法检查）；`verify_release.py`、
+  `scripts/test-root.sh`、`scripts/test-guest.sh` 与真实桌面复核按第 5 节在本地执行并在 PR 记录证据；
+  合并使用 Squash and merge。
 - 不要在 PR 中包含生成物（`build/`、`work/`、`__pycache__`、临时日志、打包暂存）。
 - 贡献按 GPL-3.0-or-later 授权（`tools/fwprep/aea/` 的 MIT 部分保留原许可）。
 

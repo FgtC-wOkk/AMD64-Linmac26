@@ -1,6 +1,6 @@
 name: 功能建议
 description: 提出与 iDroid 体验对齐或开源协作相关的建议
-labels: [enhancement]
+labels: [type/feat]
 body:
   - type: textarea
     id: problem

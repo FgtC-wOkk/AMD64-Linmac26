@@ -82,3 +82,11 @@
 - **单点适配**：仅限根因不可控处（Apple 闭源、上游、发行版），须登记失效条件、复查点与审阅版本。
 - **类登记号**：编号规则见该文档 4.5；根因修复须带类登记号，已登记的类再次复发即视为验收失败。
 - 修复类 PR 按 `.github/pull_request_template.md` 的“修复判类”填写判类、类登记号、同类清点与回归用例。
+
+## 9. Git 推进
+
+- 一切改动按 `工程区域/docs/Git工作流规范.md` 推进：Issue → 分支 → 提交 → PR → Squash 合并 → 版本发布；`main` 保持可发布，禁止直接提交或强推到 `main`。
+- 每个 PR 关联 Issue（`Closes #N`），按 `.github/pull_request_template.md` 填写；修复类 PR 同时完成第 8 节修复判类。
+- 并行会话与专家遵守“一个分支、一个写者”：不同代理不得同时修改同一文件或覆盖未提交改动；合并前先同步 `origin/main`。
+- 轻量 CI（`.github/workflows/ci.yml`）覆盖卫生检查、`fwprep` Go 测试与脚本语法检查；产品行为重验证仍在本地按 CONTRIBUTING.md 第 5 节执行并在 PR 记录证据。
+- 版本发布只在合并后的 `main` 上执行（`gh_release.py`）；令牌只经环境变量传入，不进入仓库、提交或 PR。
