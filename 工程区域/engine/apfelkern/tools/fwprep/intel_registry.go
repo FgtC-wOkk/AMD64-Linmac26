@@ -575,6 +575,96 @@ func intelKernelVersion(root string) (version, release string) {
 	return string(bytes.TrimRight(m[0], "\x00")), string(m[1])
 }
 
+// ensureIntelRegistry is the startup check of `fwprep intel -fix` (C1, Issue #5-a): a root
+// made by an older fwprep gets the Intel identity properties at its next boot. It only
+// acts on a root that already has a registry; a complete registry is left untouched.
+func ensureIntelRegistry(root string) error {
+	path := filepath.Join(root, registryDir, registryFile)
+	if _, err := os.Stat(path); err != nil {
+		if os.IsNotExist(err) {
+			return nil // not an Intel root with a registry
+		}
+		return err
+	}
+	if ok, err := intelRegistryComplete(path); err == nil && ok {
+		return nil
+	}
+	// Missing, unreadable or old: write the registry of this fwprep again.
+	return installIntelRegistry(root)
+}
+
+// The identity properties an Intel root's registry must carry: the ones some apps read from
+// the root entry (Tauri's platform UDID, intel_registry.go:114-147) and from the platform
+// expert (IOPlatformExpertDevice).
+var intelRegistryRootStrings = []string{"IOPlatformUUID", "IOPlatformSerialNumber"}
+var intelRegistryPlatformProps = []string{"model", "board-id", "manufacturer", "product-name", "serial-number"}
+
+func nonEmptyRegistryProp(props vDict, key string) bool {
+	v, _ := props.get(key)
+	switch x := v.(type) {
+	case vStr:
+		return string(x) != ""
+	case vData:
+		return len(x) > 0
+	}
+	return false
+}
+
+func registryProps(node vDict) vDict {
+	props, _ := node.get("props")
+	d, _ := props.(vDict)
+	return d
+}
+
+func findRegistryClass(node vDict, class string) (vDict, bool) {
+	if c, _ := node.get("class"); c == vStr(class) {
+		return node, true
+	}
+	_, children, _ := registryNodes(node)
+	for _, child := range children {
+		if d, ok := child.(vDict); ok {
+			if found, ok := findRegistryClass(d, class); ok {
+				return found, true
+			}
+		}
+	}
+	return nil, false
+}
+
+// intelRegistryComplete says whether the registry at path has the Intel root's properties.
+func intelRegistryComplete(path string) (bool, error) {
+	v, err := readRegistry(path)
+	if err != nil {
+		return false, err
+	}
+	rootNode, _, ok := registryNodes(v)
+	if !ok {
+		return false, fmt.Errorf("registry has no root node")
+	}
+	rootProps := registryProps(rootNode)
+	for _, key := range intelRegistryRootStrings {
+		if !nonEmptyRegistryProp(rootProps, key) {
+			return false, nil
+		}
+	}
+	cpu, _ := rootProps.get("OSKernelCPUType")
+	subtype, _ := rootProps.get("OSKernelCPUSubtype")
+	if cpu != value(vU32(0x01000007)) || subtype != value(vU32(3)) {
+		return false, nil
+	}
+	platform, ok := findRegistryClass(rootNode, "IOPlatformExpertDevice")
+	if !ok {
+		return false, nil
+	}
+	platformProps := registryProps(platform)
+	for _, key := range intelRegistryPlatformProps {
+		if !nonEmptyRegistryProp(platformProps, key) {
+			return false, nil
+		}
+	}
+	return true, nil
+}
+
 // installIntelRegistry writes the registry and the identity of an Intel root.
 func installIntelRegistry(root string) error {
 	dir := filepath.Join(root, registryDir)

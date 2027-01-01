@@ -955,11 +955,11 @@ func pruneMacLaunchd(root string) error {
 			}
 			prog := macJobProgram(job)
 			if isAgent {
-				if macDisabledAgents[label] || macDisabledAgents[baseLabel] {
+				if intelSpec.macAgentDisabled(label) || intelSpec.macAgentDisabled(baseLabel) {
 					delete(lds, key)
 					continue
 				}
-			} else if macDisabledDaemons[label] {
+			} else if intelSpec.macDaemonDisabled(label) {
 				delete(lds, key)
 				continue
 			}
@@ -978,7 +978,7 @@ func pruneMacLaunchd(root string) error {
 				env["CA_DISABLE_SCL_CURSOR"] = "1"
 			}
 			if isAgent {
-				if macCoreAgents[label] || macCoreAgents[baseLabel] {
+				if intelSpec.macAgentKeep(label) || intelSpec.macAgentKeep(baseLabel) {
 					if label == "com.apple.Spotlight" {
 						job["RunAtLoad"] = true
 						job["KeepAlive"] = true
@@ -992,7 +992,7 @@ func pruneMacLaunchd(root string) error {
 				delete(job, "StartCalendarInterval")
 				continue
 			}
-			if macCoreDaemons[label] {
+			if intelSpec.macDaemonKeep(label) {
 				if label == "com.apple.syslogd" {
 					le, _ := job["LaunchEvents"].(map[string]any)
 					if le == nil {
@@ -1102,7 +1102,7 @@ func pruneMacLaunchd(root string) error {
 				continue
 			}
 			baseLabel := strings.TrimSuffix(e.Name(), ".plist")
-			if macDisabledDaemons[baseLabel] || macDisabledAgents[baseLabel] {
+			if intelSpec.macDisabled(baseLabel) {
 				continue
 			}
 			var job map[string]any
@@ -1110,7 +1110,7 @@ func pruneMacLaunchd(root string) error {
 				continue
 			}
 			label, _ := job["Label"].(string)
-			if macDisabledDaemons[label] || macDisabledAgents[label] {
+			if intelSpec.macDisabled(label) {
 				continue
 			}
 			if prog := macJobProgram(job); prog != "" {
@@ -1119,7 +1119,7 @@ func pruneMacLaunchd(root string) error {
 				}
 			}
 			dstPath := filepath.Join(laDir, e.Name())
-			if macCoreAgents[label] || macCoreAgents[baseLabel] {
+			if intelSpec.macAgentKeep(label) || intelSpec.macAgentKeep(baseLabel) {
 				outAgent := rawAgent
 				if label == "com.apple.Spotlight" {
 					job["RunAtLoad"] = true
@@ -1333,11 +1333,15 @@ func ensureMacOSDataFixes(root string) error {
 	return ensureMacUserNonSecureToken(root)
 }
 
-// fixIntelRoot is `fwprep intel -fix`: the data fixes plus a launchd refresh from the firmware's
-// original job cache, so an existing root picks up newly disabled daemons. The session program
-// stays loginwindow's program: pruneMacLaunchd reapplies it whenever the root has the program.
+// fixIntelRoot is `fwprep intel -fix`: the data fixes, the registry identity check and a
+// launchd refresh from the firmware's original job cache, so an existing root picks up
+// newly disabled daemons. The session program stays loginwindow's program: pruneMacLaunchd
+// reapplies it whenever the root has the program.
 func fixIntelRoot(root string) error {
 	if err := ensureMacOSDataFixes(root); err != nil {
+		return err
+	}
+	if err := ensureIntelRegistry(root); err != nil {
 		return err
 	}
 	if _, err := os.Stat(filepath.Join(root, "System/Library/xpc/launchd.plist")); err != nil {

@@ -103,7 +103,7 @@ func keepIntelJobs(root string) error {
 		return fmt.Errorf("%s has no LaunchDaemons", cachePath)
 	}
 	changed := false
-	for _, key := range intelKeptDaemons {
+	for _, key := range intelSpec.keptJobKeys() {
 		job, ok := origJobs[key]
 		if !ok {
 			continue
@@ -123,7 +123,7 @@ func keepIntelJobs(root string) error {
 			}
 		}
 	}
-	for _, key := range intelDisabledAgents {
+	for _, key := range intelSpec.disabledJobKeys() {
 		if _, have := jobs[key]; have {
 			delete(jobs, key)
 			changed = true
@@ -132,7 +132,7 @@ func keepIntelJobs(root string) error {
 			return err
 		}
 	}
-	for _, key := range intelActivityJobs {
+	for _, key := range intelSpec.restoreJobKeys() {
 		origJob, _ := origJobs[key].(map[string]any)
 		job, _ := jobs[key].(map[string]any)
 		if origJob == nil || job == nil {
