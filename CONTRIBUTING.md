@@ -21,7 +21,7 @@
 
 - Go 1.26.5（`工具链/go`）：构建 `fwprep`
 - Android NDK r27c（`工具链/android-ndk-r27c`）：构建 `ikernel` 与 `p0probe`
-- CMake + Ninja + C++20 编译器 + Qt6 开发包：构建宿主 `ilinuxamd`
+- CMake + Ninja + C++20 编译器：构建 `ikernel-stub`（宿主界面 `ilinuxamd_py/` 为纯 Python，无需 Qt 开发包）
 - `工具链/lld/ld64.lld` 与 `clang`：构建访客会话程序 `apfelkern-session`
 - 离线 Rust 工具链与 cargo 缓存：重建 `gpu-host` 时使用（见上游台账）
 
@@ -34,8 +34,8 @@ bash 工具链和资源文件必存档/构建与打包/一键构建.sh --verify
 # 仅编译（引擎、内核、fwprep、会话程序）
 bash 工具链和资源文件必存档/构建与打包/一键构建.sh
 
-# 增量编译（只改了引擎/宿主时）
-cd 工程区域/engine/apfelkern && ninja -C build
+# 增量编译 ikernel-stub（宿主界面无需编译）
+cd 工程区域/engine/apfelkern && cmake --build build --target ikernel-stub
 
 # 仅重建内核
 ninja -C 工程区域/engine/apfelkern/build/kernel
@@ -138,6 +138,8 @@ sh scripts/test-root.sh <系统根路径>
 - 提交信息用祈使句说明“做了什么与为什么”，如 `kernel: write the framebuffer VBL fields at
   the panel refresh rate`。
 - PR 描述包含：变更摘要、验证命令与结果、已知限制或后续项；涉及 UI 时附实际运行截图。
+- 修复类 PR 须按《工程区域/docs/根因收口与契约化方案.md》第 1 节写明判类、同类清点与回归用例，
+  并给出类登记号。
 - 不要在 PR 中包含生成物（`build/`、`work/`、`__pycache__`、临时日志、打包暂存）。
 - 贡献按 GPL-3.0-or-later 授权（`tools/fwprep/aea/` 的 MIT 部分保留原许可）。
 

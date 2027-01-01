@@ -2,9 +2,9 @@
 
 ## 支持范围
 
-当前受支持版本为 **v00.10**（`ilinuxamd --edition-info` 可查版本与包名）。
+当前受支持版本为 **v00.11**（`ilinuxamd --edition-info` 可查版本与包名）。
 
-范围包括本仓库与交付包中的组件：宿主 `ilinuxamd`（Qt6 界面、向导与设置）、`ikernel`、`fwprep`、
+范围包括本仓库与交付包中的组件：宿主 `ilinuxamd`（PySide6 + Qt Widgets 界面、向导与设置）、`ikernel`、`fwprep`、
 `apfelkern-session`、`gpu-host`（含 reims-vgpu 与 metal2vulkan 运行时）、访客图形插件
 `reims-graphics.bundle`，以及打包、构建与验收脚本。
 
@@ -12,7 +12,7 @@ Apple 的 macOS 26 系统组件（Safari、WindowServer 等）不属于本项目
 
 ## 报告漏洞
 
-- 仓库接入 GitHub 后，请使用仓库 **Security → Report a vulnerability**（私有漏洞报告）。
+- 请使用仓库 **Security → Report a vulnerability**（私有漏洞报告）。
 - 无法使用私有报告时，请通过维护者的私下渠道联系，不要先公开细节。
 - 无论何种渠道，**不要**在报告或附件中包含 Apple 固件、`InstallAssistant.pkg`、解包系统根、plist、
   设备树或任何访问令牌。
