@@ -86,6 +86,7 @@ bash 工具链和资源文件必存档/构建与打包/一键构建.sh
 # 单独运行验收与测试
 python3 工程区域/tests/verify_release.py          # 交付与实机启动验收
 python3 工程区域/tests/check_hygiene.py           # 开源规范与仓库卫生检查
+python3 -B 工程区域/tests/l2_acceptance.py        # L2 无固件验收（需 PySide6 与已构建 ikernel-stub）
 cd 工程区域/engine/apfelkern
 sh scripts/test-root.sh "$HOME/.local/share/amd64-linmac26/system/root"   # 根文件系统行为（需已准备系统）
 sh scripts/test-guest.sh                                                # 访客测试程序

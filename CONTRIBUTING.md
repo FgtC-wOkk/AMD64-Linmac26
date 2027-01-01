@@ -129,7 +129,7 @@ sh 工程区域/engine/apfelkern/scripts/test-guest.sh
 | --- | --- | --- |
 | 纯 Python 单测 | 无（不需要 PySide6、固件或真实根） | `python3 -B -m unittest discover -s 工程区域/tests -p 'test_*.py' -v`（CI 运行；覆盖 `config.py`、`edition.py` 等不依赖 Qt 的模块） |
 | Qt 宿主单测 | PySide6 + `QT_QPA_PLATFORM=offscreen` | `panel_link.py`、`engine.py` 等顶层 import PySide6 的模块，归 L2 本地脚本或后续 Qt job（v00.12 起在 CONTRIBUTING 此处登记） |
-| L2 无固件验收 | `ikernel-stub`，无 Apple 固件、无真实根 | 以 `ikernel-stub` 为对端的固定脚本（v00.12 随 #20 落地，脚本路径写入 `工程区域/tests/` 与本表） |
+| L2 无固件验收 | PySide6 + 已构建的 `ikernel-stub`（`工程区域/engine/apfelkern/build/bin/ikernel-stub`，或 `--stub PATH`）；无 Apple 固件、无真实根 | `python3 -B 工程区域/tests/l2_acceptance.py`（20 条检查 + 负向对照；`--corrupt panel-magic|conf-key` 应非零退出；CI 第三 job 按《软件工程方向》§4.3 在 v00.14 再定） |
 | L3 有固件/真实根 | `InstallAssistant.pkg`、已准备系统根、真实桌面 | `python3 工程区域/tests/verify_release.py`、`sh scripts/test-root.sh <系统根>`、`sh scripts/test-guest.sh` |
 
 提交前至少运行：
