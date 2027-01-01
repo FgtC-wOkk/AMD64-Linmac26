@@ -119,7 +119,9 @@
 
 - 触发：`push`（所有分支）、`pull_request`（目标 `main`）、`workflow_dispatch`。
 - 覆盖面（GitHub 托管 Ubuntu 运行器）：
-  - `python3 工程区域/tests/check_hygiene.py`；
+  - `python3 工程区域/tests/check_hygiene.py --source-checkout`（源码检出不含被忽略的 DEB 与系统包，
+    只校验交付目录顶层仅出现约定条目且含 `SHA256SUMS`；精确交付形状在本地验收与 `verify_release.py`
+    强制执行）；
   - Python 源文件语法检查（`ast.parse`，不写 `__pycache__`）；
   - 仓库内 `.sh` 的 `bash -n` 语法检查；
   - `工程区域/engine/apfelkern/tools/fwprep` 的 `gofmt -l` 与 `go test ./...`。

@@ -51,6 +51,9 @@ def version_of(path: Path, pattern: str) -> str:
 
 
 def main() -> int:
+    # CI checks out tracked files only; `--source-checkout` skips the checks that need
+    # ignored delivery binaries while still rejecting unexpected delivery entries.
+    source_checkout = "--source-checkout" in sys.argv[1:]
     # 1. Required documents
     required = [
         ROOT / "README.md",
@@ -135,8 +138,18 @@ def main() -> int:
 
     # 5. Delivery directory top-level shape (exact files checked by verify_release.py)
     out = ROOT / "产物作品储存与交付"
-    out_ok = out.is_dir() and {p.name for p in out.iterdir()} == {"软件包", "系统包", "SHA256SUMS"}
-    check("交付目录顶层结构符合约定", out_ok, "" if out_ok else "unexpected entries")
+    out_names = {p.name for p in out.iterdir()} if out.is_dir() else set()
+    if source_checkout:
+        # CI tracks only SHA256SUMS: the DEB and InstallAssistant.pkg are ignored binaries,
+        # so the two delivery subdirectories are absent from a source checkout. Unexpected
+        # entries are still rejected; the exact shape is mandatory in local/release checks.
+        out_ok = "SHA256SUMS" in out_names and out_names <= {"软件包", "系统包", "SHA256SUMS"}
+        out_detail = ("source checkout: delivery binaries absent" if out_ok
+                      else f"entries={sorted(out_names)}")
+    else:
+        out_ok = out_names == {"软件包", "系统包", "SHA256SUMS"}
+        out_detail = "" if out_ok else f"entries={sorted(out_names)}"
+    check("交付目录顶层结构符合约定", out_ok, out_detail)
 
     # 6. 修复判类 (remediation classification) wired into entry documents and PR
     # template — printed check 7. Deleting the rule from the docs (or dropping the

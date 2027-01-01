@@ -20,7 +20,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: 仓库卫生与开源合规检查
-        run: python3 工程区域/tests/check_hygiene.py
+        run: python3 工程区域/tests/check_hygiene.py --source-checkout
       - name: Python 语法检查
         run: |
           python3 - <<'PY'
