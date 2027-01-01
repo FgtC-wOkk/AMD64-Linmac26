@@ -46,6 +46,8 @@ jobs:
               print("\n".join(bad))
               raise SystemExit(1)
           PY
+      - name: 宿主纯 Python 单测
+        run: python3 -B -m unittest discover -s 工程区域/tests -p 'test_*.py' -v
       - name: Shell 语法检查
         run: |
           set -euo pipefail
