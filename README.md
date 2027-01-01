@@ -1,11 +1,11 @@
-# iLinuxAMD
+# AMD64 Linmac26
 
 在普通 Linux 桌面窗口里**原生运行 x86_64 macOS 26 用户态**的 iDroid 风格发行版。
 不是模拟器、不是网页桌面：引擎真实执行 macOS 26 的 x86_64 程序，通过 `ikernel`、`fwprep`、
 `apfelkern-session` 与 PySide6（Qt Widgets）宿主窗口构成完整桌面，GPU 加速由 `gpu-host`（reims-vgpu + metal2vulkan）
 提供。
 
-- 产品名：**iLinuxAMD**（包名 `ilinuxamd`，桌面/AppStream ID `org.ilinuxamd.App`）
+- 产品名：**AMD64 Linmac26**（包名 `amd64-linmac26`，桌面/AppStream ID `org.amd64linmac26.App`）
 - 当前版本：**v00.11**（见 `工程区域/docs/版本路线与已知限制.md`）
 - 当前阶段：**第二阶段：开源合规与持续更新**（2027-01-01 起，见 `工程区域/docs/第二阶段规划.md` 与 `工程区域/docs/开发历程.md`）
 - 交付形态：单一应用 DEB（约 20 MB）+ 独立的 macOS 系统包文件 `InstallAssistant.pkg`（约 18.4 GB）
@@ -38,7 +38,7 @@
 ## 架构总览
 
 ```
-iLinuxAMD 宿主（PySide6 / Qt Widgets + Fusion，工程区域/engine/apfelkern/ilinuxamd_py/）
+AMD64 Linmac26 宿主（PySide6 / Qt Widgets + Fusion，工程区域/engine/apfelkern/amd64_linmac26_py/）
   ├─ 向导 / 设置 / 窗口 / 屏幕链路（PanelLink） / 诊断
   ├─ 启动 fwprep：准备或修复 macOS 系统根（解包、缓存、会话与 launchd 修补）
   ├─ 启动 ikernel：x86_64 用户态内核（直接执行访客程序，解释 Mach/IPC/BSD/IOKit）
@@ -49,12 +49,12 @@ iLinuxAMD 宿主（PySide6 / Qt Widgets + Fusion，工程区域/engine/apfelkern
 
 | 组件 | 源码位置 | 说明 |
 | --- | --- | --- |
-| 宿主前端 | `工程区域/engine/apfelkern/ilinuxamd_py/` | PySide6 + Qt Widgets/Fusion 统一界面、向导、设置、面板客户端（旧 C++ 宿主 `ilinuxamd/`、`shell/` 为默认不构建的参考实现） |
+| 宿主前端 | `工程区域/engine/apfelkern/amd64_linmac26_py/` | PySide6 + Qt Widgets/Fusion 统一界面、向导、设置、面板客户端（旧 C++ 宿主 `ilinuxamd/`、`shell/` 为默认不构建的参考实现） |
 | 内核 | `工程区域/engine/apfelkern/kernel/` | `ikernel`（NDK 静态 bionic x86_64）、MIG/IPC/IOKit/BSD/GPU 桥接 |
 | 固件工具 | `工程区域/engine/apfelkern/tools/fwprep/` | Go 编写：固件解包、Intel 系统准备与 `-fix` 每次启动修复 |
 | 会话程序 | `工程区域/engine/apfelkern/guest/session/` | 访客内 `apfelkern-session`（替代加密 loginwindow） |
 | GPU 宿主 | `工程区域/engine/gpu-host/` | `gpu-host`、`reims-vgpu-compile` 与许可文本 |
-| GPU 访客插件 | `工程区域/engine/gpu-bundle/` | `reims-graphics.bundle`（随 DEB 安装到 `/usr/lib/ilinuxamd/gpu/`） |
+| GPU 访客插件 | `工程区域/engine/gpu-bundle/` | `reims-graphics.bundle`（随 DEB 安装到 `/usr/lib/amd64-linmac26/gpu/`） |
 
 完整数据流、协议与线程模型见
 [工程区域/docs/架构说明.md](工程区域/docs/架构说明.md)。
@@ -63,8 +63,8 @@ iLinuxAMD 宿主（PySide6 / Qt Widgets + Fusion，工程区域/engine/apfelkern
 
 ### 使用交付包
 
-1. 双击 `产物作品储存与交付/软件包/ilinuxamd_00.11_amd64.deb`，在系统软件安装器中安装或升级。
-2. 从应用菜单打开 **iLinuxAMD**，在向导的“macOS 26 固件”页导入
+1. 双击 `产物作品储存与交付/软件包/amd64-linmac26_00.11_amd64.deb`，在系统软件安装器中安装或升级。
+2. 从应用菜单打开 **AMD64 Linmac26**，在向导的“macOS 26 固件”页导入
    `产物作品储存与交付/系统包/InstallAssistant.pkg`（或选择“从 Apple 下载”）。
 3. 点“开始准备 macOS 26”，完成后点“下一步 → 启动 macOS”。
 
@@ -87,7 +87,7 @@ bash 工具链和资源文件必存档/构建与打包/一键构建.sh
 python3 工程区域/tests/verify_release.py          # 交付与实机启动验收
 python3 工程区域/tests/check_hygiene.py           # 开源规范与仓库卫生检查
 cd 工程区域/engine/apfelkern
-sh scripts/test-root.sh "$HOME/.local/share/ilinuxamd/system/root"   # 根文件系统行为（需已准备系统）
+sh scripts/test-root.sh "$HOME/.local/share/amd64-linmac26/system/root"   # 根文件系统行为（需已准备系统）
 sh scripts/test-guest.sh                                                # 访客测试程序
 ```
 
@@ -98,11 +98,11 @@ sh scripts/test-guest.sh                                                # 访客
 | 路径 | 内容 |
 | --- | --- |
 | `工程区域/` | 唯一源代码存放处：引擎工作副本、宿主、GPU 发布件、测试与文档 |
-| `工程区域/engine/apfelkern/` | 引擎与宿主（ikernel / fwprep / apfelkern-session / PySide6 宿主 `ilinuxamd_py/`） |
+| `工程区域/engine/apfelkern/` | 引擎与宿主（ikernel / fwprep / apfelkern-session / PySide6 宿主 `amd64_linmac26_py/`） |
 | `工程区域/docs/` | 版本路线与已知限制、发行说明、使用说明、检验报告、兼容性矩阵、架构说明、上游台账 |
 | `工程区域/tests/` | 发布验收脚本、仓库卫生检查与验收报告 |
 | `工具链和资源文件必存档/` | 免 root 离线工具链、构建/打包脚本（`构建与打包/build_deb.py`、`一键构建.sh`）与品牌资源 |
-| `产物作品储存与交付/` | 当前交付文件：`软件包/ilinuxamd_<版本>_amd64.deb`、`系统包/InstallAssistant.pkg`、`SHA256SUMS` |
+| `产物作品储存与交付/` | 当前交付文件：`软件包/amd64-linmac26_<版本>_amd64.deb`、`系统包/InstallAssistant.pkg`、`SHA256SUMS` |
 | `源代码资产/` | 上游原始参考资料（只读）：iDroid / Apfelkern 等 |
 | `AGENTS.md` | 项目工程规范与协作守则（目标、目录纪律、红线、文档/注释规范） |
 
@@ -139,7 +139,7 @@ sh scripts/test-guest.sh                                                # 访客
 - 本项目以 **GPL-3.0-or-later** 发布，全文见 [LICENSE](LICENSE)；各源文件头部的
   `SPDX-License-Identifier` 标明其许可（`tools/fwprep/aea/` 为 MIT）。
 - `reims-vgpu` 与 `metal2vulkan` 为 `GPL-2.0-or-later OR LGPL-3.0-or-later` 双许可，完整文本随
-  交付包安装到 `/usr/share/doc/ilinuxamd/third-party/`，仓库内位于
+  交付包安装到 `/usr/share/doc/amd64-linmac26/third-party/`，仓库内位于
   `工程区域/engine/gpu-host/licenses/`。
 - macOS、Safari、Apple 等名称与商标归 Apple Inc. 所有；本项目与 Apple 无关联，不包含、不分发
   任何 Apple 固件或系统镜像。使用 `InstallAssistant.pkg` 须遵守你与 Apple 之间的许可条款。

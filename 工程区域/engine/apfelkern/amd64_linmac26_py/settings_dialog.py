@@ -67,7 +67,7 @@ class SettingsDialog(QtWidgets.QDialog):
             self.nav.addItem(item)
             self._nav_icons.append((item, icon_name))
         sl.addWidget(self.nav, 1)
-        sl.addWidget(widgets.label(f"iLinuxAMD v{edition.VERSION}", "caption"))
+        sl.addWidget(widgets.label(f"AMD64 Linmac26 v{edition.VERSION}", "caption"))
         root.addWidget(side)
 
         self.stack = QtWidgets.QStackedWidget()
@@ -193,8 +193,8 @@ class SettingsDialog(QtWidgets.QDialog):
                 item.setIcon(icons.icon(name))
         theme.currentIndexChanged.connect(theme_changed)
         appear.body.addWidget(widgets.Row(edition.tr("主题模式", "Theme"), theme,
-                                          edition.tr("iLinuxAMD 界面的外观，不影响 macOS 内部的外观设置。",
-                                                     "Look of the iLinuxAMD shell; macOS keeps its own appearance.")))
+                                          edition.tr("AMD64 Linmac26 界面的外观，不影响 macOS 内部的外观设置。",
+                                                     "Look of the AMD64 Linmac26 shell; macOS keeps its own appearance.")))
         page.body.addWidget(appear)
 
         disp = self._rows_card(edition.tr("分辨率与刷新率", "Resolution and refresh rate"))
@@ -449,7 +449,7 @@ class SettingsDialog(QtWidgets.QDialog):
             self.config.lang = str(ui.currentData())
             self.config.save()
         ui.currentIndexChanged.connect(ui_changed)
-        card.body.addWidget(widgets.Row(edition.tr("iLinuxAMD 界面语言", "iLinuxAMD interface language"), ui,
+        card.body.addWidget(widgets.Row(edition.tr("AMD64 Linmac26 界面语言", "AMD64 Linmac26 interface language"), ui,
                                         edition.tr("界面语言的更改在重新打开应用后完整生效。",
                                                    "Interface language changes take full effect after reopening the app.")))
         guest = self._combo([
@@ -486,8 +486,8 @@ class SettingsDialog(QtWidgets.QDialog):
             card.body.addWidget(widgets.Row(title, widgets.label(value, "rowHint", wrap=True)))
         page.body.addWidget(card)
         page.body.addWidget(widgets.label(
-            edition.tr("iLinuxAMD 在本地运行，不收集遥测；无需管理员权限即可使用。",
-                       "iLinuxAMD runs locally and collects no telemetry; no administrator rights are required."),
+            edition.tr("AMD64 Linmac26 在本地运行，不收集遥测；无需管理员权限即可使用。",
+                       "AMD64 Linmac26 runs locally and collects no telemetry; no administrator rights are required."),
             "caption", wrap=True))
         page.body.addStretch(1)
         return page
@@ -543,7 +543,7 @@ class SettingsDialog(QtWidgets.QDialog):
         head.addWidget(logo, 0, QtCore.Qt.AlignmentFlag.AlignTop)
         texts = QtWidgets.QVBoxLayout()
         texts.setSpacing(2)
-        texts.addWidget(widgets.label("iLinuxAMD", "pageTitle"))
+        texts.addWidget(widgets.label("AMD64 Linmac26", "pageTitle"))
         texts.addWidget(widgets.label(
             edition.tr("版本 v{v} · {lic}", "Version v{v} · {lic}").format(v=edition.VERSION, lic=edition.LICENSE_ID),
             "muted"))

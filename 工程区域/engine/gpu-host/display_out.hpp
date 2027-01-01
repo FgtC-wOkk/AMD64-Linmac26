@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// The host's display, on Linux: none. The panel's pictures are read by ilinuxamd from the
+// The host's display, on Linux: none. The panel's pictures are read by amd64-linmac26 from the
 // surfaces' pages through the kernel's panel link; the GPU host runs headless, the library's
 // device has no window, and a present is answered from the GPU's picture of the surface
 // (kernel/gpu.cpp, kPresent). The class keeps the interface gpu-host.cpp expects so the

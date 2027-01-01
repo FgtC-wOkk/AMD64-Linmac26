@@ -9,13 +9,13 @@
 | --- | --- | --- |
 | 首次设置向导：选系统 → 设备检查 → 解除限制/后台 → 下载固件或使用本机固件 → 准备固件 | 欢迎 / 设备检查 / 图形 / 后台运行 / macOS 26 固件 / 首次启动 六步，步骤编号沿用 iDroid 口径 | `工程区域/engine/apfelkern/ilinuxamd/SetupGuide.cpp` |
 | 固件可“下载”或“使用用户提供的固件文件” | 固件页并列“从 Apple 下载”与“导入系统包文件…”，导入调起系统文件选择器，文件位置任意 | 同上 + `NativeFileDialog.cpp`（xdg-desktop-portal） |
-| 设置 → 网络检查（要能区分 DNS 解析失败与连接失败） | 设置 → 反馈与诊断 →“网络诊断…”，分别报告网络接口、DNS、HTTPS 三项；另提供 `ilinuxamd --network-check` 命令行 | `NetworkCheck.cpp`；实测输出：DNS 通过、HTTPS 200 |
+| 设置 → 网络检查（要能区分 DNS 解析失败与连接失败） | 设置 → 反馈与诊断 →“网络诊断…”，分别报告网络接口、DNS、HTTPS 三项；另提供 `amd64-linmac26 --network-check` 命令行 | `NetworkCheck.cpp`；实测输出：DNS 通过、HTTPS 200 |
 | 设置 → 反馈与诊断 → 分享日志（报障必须附日志） | “导出诊断报告…”扩充为：版本、界面语言、访客语言、GPU 加速开关、配置/数据/系统包路径、面板尺寸与端口、宿主 Qt 与 glibc 版本、完整内核日志 | `MacSettingsDialog.cpp` |
-| 覆盖安装保留已安装系统与固件，无需重新下载 | DEB 只带约 21 MB 程序，`~/.local/share/ilinuxamd/` 下的系统包与已准备系统不受升级影响 | 交付结构：`软件包/` + `系统包/` |
+| 覆盖安装保留已安装系统与固件，无需重新下载 | DEB 只带约 21 MB 程序，`~/.local/share/amd64-linmac26/` 下的系统包与已准备系统不受升级影响 | 交付结构：`软件包/` + `系统包/` |
 | 设置 → 显示与图形 → 图形加速相关选项 | 设置 → 显示与图形 →“GPU 加速（Metal 合成 / Liquid Glass）”开关，默认开启 | `HostConfig::gpu` + `HostWindow.cpp` |
 | 设置 → 显示与图形 → GPU 驱动选择（Safe / No UBWC） | 渲染后端为宿主侧软件 Vulkan（reims-vgpu + metal2vulkan），不产生 UBWC 读写，因此不受该类问题影响；纯软件 Vulkan（llvmpipe / lavapipe）下玻璃背景可能异常，见已知限制 | `docs/兼容性矩阵.md`、已知限制 |
 | 删除系统（释放已安装系统占用） | 设置 → 存储与数据 →“删除系统”，确认文案沿用上游语义：里面的应用和数据会一起删除，要再用需重新下载并准备固件 | `MacSettingsDialog.cpp` |
-| 设置里区分“系统语言”与“宿主语言” | 新增独立“语言”分类：iLinuxAMD 界面语言 + macOS 语言偏好（写入系统与访客用户两个偏好域，已实测被 macOS 接受并回写为二进制偏好） | `GuestLocale.cpp` |
+| 设置里区分“系统语言”与“宿主语言” | 新增独立“语言”分类：AMD64 Linmac26 界面语言 + macOS 语言偏好（写入系统与访客用户两个偏好域，已实测被 macOS 接受并回写为二进制偏好） | `GuestLocale.cpp` |
 
 | 桌面 Dock 默认入口（Apps / Safari） | `fwprep intel -fix` 写入 Dock 的 Apps 与 Safari 图块；Safari 可从 Dock 图标或 `/Applications/Safari.app` 启动并渲染网页与 JavaScript（v00.07 修复） | `tools/fwprep/macos.go` `addDefaultDockTiles`；`kernel/memobj.cpp`、`kernel/vm.cpp`、`kernel/bsd.cpp` |
 | 显示模式（系统设置 → 显示器） | 内核显示模式表生成多组模式供访客切换，宿主设置支持起始分辨率与刷新率；v00.08 在真实桌面经 CoreGraphics 实测 1440×900 ↔ 1280×800 实时切换（set/restore 返回 0，内核日志记录显示模式切换） | `kernel/display_modes.h`、`kernel/iokit.cpp`；`检验报告-v00.08.md` |

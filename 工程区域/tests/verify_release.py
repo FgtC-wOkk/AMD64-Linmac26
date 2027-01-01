@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Release verification suite for iLinuxAMD v00.11 (one package: DEB + system package).
+"""Release verification suite for AMD64 Linmac26 v00.11 (one package: DEB + system package).
 
 Checks the fixed user folder layout, single-package rule, metadata, GPU payload, validators,
 --edition-info, MD3 UI screenshots from the delivered DEB, system package integrity, and a
@@ -120,7 +120,7 @@ def procs_matching(path_substr: str) -> int:
 
 
 def main() -> int:
-    deb = SW_DIR / f"ilinuxamd_{APP_VERSION}_amd64.deb"
+    deb = SW_DIR / f"amd64-linmac26_{APP_VERSION}_amd64.deb"
     sys_pkg = SYSPKG_DIR / "InstallAssistant.pkg"
 
     # 1. User folder layout & single-package rule
@@ -142,16 +142,16 @@ def main() -> int:
 
     # 2. Metadata & GPU payload
     fs = field(deb, "Package", "Version", "Architecture", "Depends", "Conflicts", "Replaces")
-    check("包名/版本/架构正确（ilinuxamd 00.11 amd64）",
-          fs.get("Package") == "ilinuxamd" and fs.get("Version") == APP_VERSION and fs.get("Architecture") == "amd64")
+    check("包名/版本/架构正确（amd64-linmac26 00.11 amd64）",
+          fs.get("Package") == "amd64-linmac26" and fs.get("Version") == APP_VERSION and fs.get("Architecture") == "amd64")
     files = regular_files(deb)
     check("主程序为小 DEB（<50MB，不含固件）",
           0 < deb.stat().st_size < 50_000_000
           and not any("InstallAssistant.pkg" in f or "/firmware/" in f for f in files),
           f"{deb.stat().st_size} bytes")
-    check("依赖含 mesa-vulkan-drivers，不依赖固件分包，无冲突声明",
-          "mesa-vulkan-drivers" in fs.get("Depends", "") and "ilinuxamd-full-firmware" not in fs.get("Depends", "")
-          and "Conflicts" not in fs and "Replaces" not in fs)
+    check("依赖含 mesa-vulkan-drivers、不依赖固件分包，声明替换旧包 ilinuxamd（Conflicts/Replaces）",
+          "mesa-vulkan-drivers" in fs.get("Depends", "") and "amd64-linmac26-full-firmware" not in fs.get("Depends", "")
+          and fs.get("Conflicts") == "ilinuxamd" and fs.get("Replaces") == "ilinuxamd")
 
     gpu_required = [
         "libexec/gpu-host", "libexec/reims-vgpu-compile", "libexec/ikernel", "libexec/fwprep",
@@ -163,11 +163,11 @@ def main() -> int:
           all(any(f.endswith(x) for f in files) for x in gpu_required))
 
     py_required = [
-        "usr/lib/ilinuxamd/ilinuxamd_py/__main__.py",
-        "usr/lib/ilinuxamd/ilinuxamd_py/resources.rcc",
-        "usr/lib/ilinuxamd/ilinuxamd_py/scripts/fetch_pkg.py",
+        "usr/lib/amd64-linmac26/amd64_linmac26_py/__main__.py",
+        "usr/lib/amd64-linmac26/amd64_linmac26_py/resources.rcc",
+        "usr/lib/amd64-linmac26/amd64_linmac26_py/scripts/fetch_pkg.py",
     ]
-    check("PySide6 界面包随包（ilinuxamd_py/、图标资源、下载脚本）",
+    check("PySide6 界面包随包（amd64_linmac26_py/、图标资源、下载脚本）",
           all(any(f.endswith(x) for f in files) for x in py_required))
 
     # 3. Validators & --edition-info & MD3 UI screenshots from the delivered DEB
@@ -175,33 +175,33 @@ def main() -> int:
     try:
         run(["dpkg-deb", "-x", str(deb), str(tmp_root / "extract")])
         ext = tmp_root / "extract"
-        desk = ext / "usr/share/applications/org.ilinuxamd.App.desktop"
-        meta = ext / "usr/share/metainfo/org.ilinuxamd.App.metainfo.xml"
+        desk = ext / "usr/share/applications/org.amd64linmac26.App.desktop"
+        meta = ext / "usr/share/metainfo/org.amd64linmac26.App.metainfo.xml"
         vd = run(["desktop-file-validate", str(desk)], check_rc=False)
         check("desktop-file-validate 零告警通过", vd.returncode == 0 and vd.stdout == "")
         if shutil.which("appstreamcli"):
             va = run(["appstreamcli", "validate", str(meta)], check_rc=False)
             check("appstreamcli validate 通过", va.returncode == 0)
 
-        exe_file = ext / "usr/bin/ilinuxamd"
+        exe_file = ext / "usr/bin/amd64-linmac26"
         exe_txt = exe_file.read_text(encoding="utf-8", errors="ignore") if exe_file.is_file() else ""
         dep_txt = fs.get("Depends", "")
         check("DEB 入口为 PySide6 启动脚本，依赖含 python3-pyside6.* 与 qt6-svg-plugins",
-              "python3 -m ilinuxamd_py" in exe_txt
-              and (ext / "usr/lib/ilinuxamd/ilinuxamd_py/__main__.py").is_file()
-              and (ext / "usr/lib/ilinuxamd/ilinuxamd_py/resources.rcc").is_file()
+              "python3 -m amd64_linmac26_py" in exe_txt
+              and (ext / "usr/lib/amd64-linmac26/amd64_linmac26_py/__main__.py").is_file()
+              and (ext / "usr/lib/amd64-linmac26/amd64_linmac26_py/resources.rcc").is_file()
               and all(x in dep_txt for x in ("python3-pyside6.qtcore", "python3-pyside6.qtgui",
                                              "python3-pyside6.qtwidgets", "qt6-svg-plugins")),
               dep_txt[:140])
 
-        p_info = run([str(ext / "usr/bin/ilinuxamd"), "--edition-info"])
+        p_info = run([str(ext / "usr/bin/amd64-linmac26"), "--edition-info"])
         info = json.loads(p_info.stdout)
-        check("--edition-info 标识为单一 iLinuxAMD 且版本 00.11",
-              info.get("productName") == "iLinuxAMD" and info.get("packageName") == "ilinuxamd"
+        check("--edition-info 标识为单一 AMD64 Linmac26 且版本 00.11",
+              info.get("productName") == "AMD64 Linmac26" and info.get("packageName") == "amd64-linmac26"
               and info.get("fullEdition") is False and info.get("version") == APP_VERSION,
               f"{info.get('productName')} v{info.get('version')}")
 
-        p_net = run([str(ext / "usr/bin/ilinuxamd"), "--network-check"], check_rc=False, timeout=60)
+        p_net = run([str(ext / "usr/bin/amd64-linmac26"), "--network-check"], check_rc=False, timeout=60)
         check("网络诊断命令可用（接口 / DNS / HTTPS 分项报告）",
               p_net.returncode == 0 and "DNS" in p_net.stdout and "HTTPS" in p_net.stdout,
               p_net.stdout.strip().replace("\n", " | ")[:180])
@@ -213,11 +213,11 @@ def main() -> int:
         ui_env["XDG_DATA_HOME"] = str(tmp_root / "ui-data")
         if not ui_env.get("DISPLAY") and not ui_env.get("WAYLAND_DISPLAY"):
             ui_env["QT_QPA_PLATFORM"] = "offscreen"
-        run([str(ext / "usr/bin/ilinuxamd"), "--no-start", "--guide-step", "4",
+        run([str(ext / "usr/bin/amd64-linmac26"), "--no-start", "--guide-step", "4",
              "--grab", str(tmp_root / "firmware-select.png"), "--grab-delay", "1500"], timeout=30, env=ui_env)
         fw_shot = docs_img / "firmware-page-select.png"
         subprocess.run(["cp", str(tmp_root / "firmware-select.png"), str(fw_shot)], check=False)
-        run([str(ext / "usr/bin/ilinuxamd"), "--open-settings", "--settings-page", "storage",
+        run([str(ext / "usr/bin/amd64-linmac26"), "--open-settings", "--settings-page", "storage",
              "--grab", str(tmp_root / "storage.png"), "--grab-delay", "2000"], timeout=30, env=ui_env)
         st_shot = docs_img / "storage-settings.png"
         subprocess.run(["cp", str(tmp_root / "storage.png"), str(st_shot)], check=False)
@@ -233,7 +233,7 @@ def main() -> int:
     sys_hash = sha256_file(sys_pkg) if sys_ok else ""
     check("独立系统包在 系统包/InstallAssistant.pkg，大小与 SHA-256 正确",
           sys_ok and sys_hash == EXPECTED_PKG_SHA, sys_hash[:16])
-    orig_pkg = Path.home() / ".local/share/ilinuxamd/firmware/InstallAssistant.pkg"
+    orig_pkg = Path.home() / ".local/share/amd64-linmac26/firmware/InstallAssistant.pkg"
     if orig_pkg.is_file() and orig_pkg.stat().st_size == sys_pkg.stat().st_size:
         check("交付系统包与原 Apple 安装包逐字节一致", sha256_file(orig_pkg) == sys_hash)
     sums_lines = (OUT / "SHA256SUMS").read_text(encoding="utf-8").splitlines()
@@ -241,15 +241,15 @@ def main() -> int:
     sums_ok = len(pairs) == 2 and all(h == sha256_file(OUT / rel) for h, rel in pairs)
     check("根目录 SHA256SUMS 与两个当前交付文件一致", sums_ok)
 
-    # 5. Live boot of one iLinuxAMD from the delivered DEB (kernel + gpu-host + screenshot)
+    # 5. Live boot of one AMD64 Linmac26 from the delivered DEB (kernel + gpu-host + screenshot)
     live_dir = Path(tempfile.mkdtemp(prefix=".il-live-", dir=str(PROJECT)))
     try:
         run(["dpkg-deb", "-x", str(deb), str(live_dir / "app")])
         app_dir = live_dir / "app"
-        kbin = app_dir / "usr/lib/ilinuxamd/libexec/ikernel"
-        gbin = app_dir / "usr/lib/ilinuxamd/libexec/gpu-host"
-        root = Path.home() / ".local/share/ilinuxamd/system/root"
-        cfg = live_dir / "cfg" / "ilinuxamd"
+        kbin = app_dir / "usr/lib/amd64-linmac26/libexec/ikernel"
+        gbin = app_dir / "usr/lib/amd64-linmac26/libexec/gpu-host"
+        root = Path.home() / ".local/share/amd64-linmac26/system/root"
+        cfg = live_dir / "cfg" / "amd64-linmac26"
         cfg.mkdir(parents=True)
         data = live_dir / "data"
         data.mkdir(parents=True)
@@ -258,9 +258,9 @@ def main() -> int:
         env = dict(os.environ)
         env["XDG_CONFIG_HOME"] = str(live_dir / "cfg")
         env["XDG_DATA_HOME"] = str(data)
-        env["ILINUXAMD_LIBEXEC"] = str(app_dir / "usr/lib/ilinuxamd/libexec")
+        env["AMD64_LINMAC26_LIBEXEC"] = str(app_dir / "usr/lib/amd64-linmac26/libexec")
         proc = subprocess.Popen(
-            [str(app_dir / "usr/bin/ilinuxamd"), "--shot", f"{shot}@58", "--quit-after", "70"],
+            [str(app_dir / "usr/bin/amd64-linmac26"), "--shot", f"{shot}@58", "--quit-after", "70"],
             env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         time.sleep(35)
         n_k = procs_matching(str(kbin))

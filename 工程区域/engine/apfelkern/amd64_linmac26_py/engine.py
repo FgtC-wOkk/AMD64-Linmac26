@@ -60,9 +60,9 @@ def _kernel_processes(kernel_path: str, own_pid: int) -> list[tuple[int, bool]]:
 
 
 def find_helper(name: str) -> str:
-    """Locate a helper binary: ILINUXAMD_LIBEXEC, installed libexec, then dev builds."""
+    """Locate a helper binary: AMD64_LINMAC26_LIBEXEC, installed libexec, then dev builds."""
     cands: list[str] = []
-    env = os.environ.get("ILINUXAMD_LIBEXEC", "")
+    env = os.environ.get("AMD64_LINMAC26_LIBEXEC") or os.environ.get("ILINUXAMD_LIBEXEC", "")
     if env:
         cands.append(os.path.join(env, name))
     cands.append(os.path.join("/usr/lib", edition.PACKAGE_NAME, "libexec", name))
@@ -161,7 +161,7 @@ class HostEngine(QtCore.QObject):
         log_path = os.path.join(logs_dir, "kernel-boot.log")
         need_gpu = config.gpu and allow_gpu and not is_stub and _is_exec(find_helper("gpu-host"))
         if need_gpu:
-            self.gpu_socket = f"@ilinuxamd-gpu-{os.getpid()}"
+            self.gpu_socket = f"@amd64-linmac26-gpu-{os.getpid()}"
             gpu_bin = find_helper("gpu-host")
             try:
                 self._gpu_log = open(log_path, "ab", buffering=0)
@@ -194,7 +194,7 @@ class HostEngine(QtCore.QObject):
         self._kill_instance(kernel, only_orphans=True)
         try:
             self._log = open(log_path, "wb", buffering=0)
-            self._log.write(f"iLinuxAMD {edition.VERSION} start kernel: {' '.join(args)}\n".encode())
+            self._log.write(f"AMD64 Linmac26 {edition.VERSION} start kernel: {' '.join(args)}\n".encode())
             self.kernel = subprocess.Popen(args, stdout=self._log, stderr=subprocess.STDOUT,
                                            stdin=subprocess.DEVNULL, start_new_session=True)
         except OSError as e:

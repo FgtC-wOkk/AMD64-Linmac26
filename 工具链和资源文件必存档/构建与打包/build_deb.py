@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Build the single iLinuxAMD application package (version XX.XX, e.g. 00.11).
+"""Build the single AMD64 Linmac26 application package (version XX.XX, e.g. 00.11).
 
 Delivery layout (the user's own fixed folders — never create other folders here):
   产物作品储存与交付/
-    软件包/ilinuxamd_XX.XX_amd64.deb   the ONE application package (~20 MB)
+    软件包/amd64-linmac26_XX.XX_amd64.deb   the ONE application package (~20 MB)
     系统包/InstallAssistant.pkg        macOS 26 system package file, separate (18.39 GB)
     SHA256SUMS                         hashes of the two files above
 
 History folders that the user keeps inside 软件包/ or 系统包/ (e.g. "v00.01 包") are never touched.
 Release notes and usage text are written to 工程区域/docs/, and README is inside the .deb
-(/usr/share/doc/ilinuxamd/README.txt) — never placed into 软件包/ or 系统包/.
+(/usr/share/doc/amd64-linmac26/README.txt) — never placed into 软件包/ or 系统包/.
 
-The shipped host interface is the PySide6 package 工程区域/engine/apfelkern/ilinuxamd_py/
+The shipped host interface is the PySide6 package 工程区域/engine/apfelkern/amd64_linmac26_py/
 (pure Python; Qt 6 comes from the distribution's PySide6 packages, no Qt copy is bundled).
 """
 
@@ -29,9 +29,9 @@ from pathlib import Path
 
 VERSION = "00.11"
 ARCH = "amd64"
-PKG_NAME = "ilinuxamd"
-APP_BIN = "ilinuxamd"
-PY_PACKAGE = "ilinuxamd_py"
+PKG_NAME = "amd64-linmac26"
+APP_BIN = "amd64-linmac26"
+PY_PACKAGE = "amd64_linmac26_py"
 INSTALLER_NAME = "InstallAssistant.pkg"
 MACOS_PKG_SIZE = 18_388_869_343
 MACOS_PKG_SHA256 = "3d9551b7a18c1fa2f86e7002a132ec3db34d7915fa842cb1e890480b51be4ef3"
@@ -116,16 +116,16 @@ PY_RUNTIME_DEPENDS = [
 
 LAUNCHER = """#!/bin/sh
 # SPDX-License-Identifier: GPL-3.0-or-later
-# iLinuxAMD launcher: runs the PySide6 host package installed in /usr/lib/ilinuxamd.
+# AMD64 Linmac26 launcher: runs the PySide6 host package installed in /usr/lib/amd64-linmac26.
 self=$(readlink -f "$0" 2>/dev/null || echo "$0")
-app_root=$(cd "$(dirname "$self")/../lib/ilinuxamd" 2>/dev/null && pwd) || app_root=/usr/lib/ilinuxamd
-[ -d "$app_root/ilinuxamd_py" ] || app_root=/usr/lib/ilinuxamd
-: "${ILINUXAMD_LIBEXEC:=$app_root/libexec}"
-: "${ILINUXAMD_GPU_BUNDLE:=$app_root/gpu/reims-graphics.bundle}"
-export ILINUXAMD_LIBEXEC ILINUXAMD_GPU_BUNDLE
+app_root=$(cd "$(dirname "$self")/../lib/amd64-linmac26" 2>/dev/null && pwd) || app_root=/usr/lib/amd64-linmac26
+[ -d "$app_root/amd64_linmac26_py" ] || app_root=/usr/lib/amd64-linmac26
+: "${AMD64_LINMAC26_LIBEXEC:=$app_root/libexec}"
+: "${AMD64_LINMAC26_GPU_BUNDLE:=$app_root/gpu/reims-graphics.bundle}"
+export AMD64_LINMAC26_LIBEXEC AMD64_LINMAC26_GPU_BUNDLE
 PYTHONPATH="$app_root${PYTHONPATH:+:$PYTHONPATH}"
 export PYTHONPATH
-exec python3 -m ilinuxamd_py "$@"
+exec python3 -m amd64_linmac26_py "$@"
 """
 
 
@@ -133,8 +133,8 @@ def shlibs_depends(paths: list[Path]) -> str:
     tmp = WORK / "shlibdeps"
     (tmp / "debian").mkdir(parents=True, exist_ok=True)
     (tmp / "debian" / "control").write_text(
-        "Source: ilinuxamd\nSection: system\nPriority: optional\n"
-        "Maintainer: iLinuxAMD Project <ilinuxamd@localhost>\n\n"
+        "Source: amd64-linmac26\nSection: system\nPriority: optional\n"
+        "Maintainer: AMD64 Linmac26 Project <amd64-linmac26@localhost>\n\n"
         f"Package: {PKG_NAME}\nArchitecture: {ARCH}\nDescription: helper\n helper\n",
         encoding="utf-8")
     out = run(["dpkg-shlibdeps", "-O", *[str(p) for p in paths]], cwd=tmp, capture=True)
@@ -160,14 +160,14 @@ def shlibs_depends(paths: list[Path]) -> str:
 
 DESKTOP = """[Desktop Entry]
 Type=Application
-Name=iLinuxAMD
+Name=AMD64 Linmac26
 GenericName=macOS 26 Desktop
 GenericName[zh_CN]=macOS 26 桌面
 Comment=Run macOS 26 natively in an ordinary Linux window (iDroid-style flow)
 Comment[zh_CN]=在 Linux 普通窗口原生运行 macOS 26（iDroid 风格流程）
-Exec=/usr/bin/ilinuxamd
-Icon=ilinuxamd
-StartupWMClass=org.ilinuxamd.App
+Exec=/usr/bin/amd64-linmac26
+Icon=amd64-linmac26
+StartupWMClass=org.amd64linmac26.App
 Categories=System;Emulator;
 Keywords=macOS;Apple;iDroid;ikernel;desktop;
 StartupNotify=true
@@ -175,20 +175,20 @@ StartupNotify=true
 
 METAINFO = f"""<?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>org.ilinuxamd.App</id>
-  <name>iLinuxAMD</name>
+  <id>org.amd64linmac26.App</id>
+  <name>AMD64 Linmac26</name>
   <summary>Run macOS 26 natively in a Linux window (iDroid-style flow)</summary>
   <summary xml:lang="zh-CN">在 Linux 普通窗口原生运行 macOS 26（iDroid 风格流程）</summary>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-or-later</project_license>
-  <developer_name>iLinuxAMD contributors</developer_name>
+  <developer_name>AMD64 Linmac26 contributors</developer_name>
   <url type="homepage">https://idroid.run/</url>
   <content_rating type="oars-1.1"/>
   <description>
-    <p>iLinuxAMD brings Apple's macOS 26 user space to x86_64 Linux inside one ordinary desktop window, with an outer setup guide and settings modelled after iDroid. The macOS system package is imported from a separate InstallAssistant.pkg file or downloaded from Apple in the first-run guide.</p>
-    <p xml:lang="zh-CN">iLinuxAMD 在 Linux 桌面的普通窗口里原生运行 Apple macOS 26 用户空间。macOS 系统包作为独立的 InstallAssistant.pkg 文件与软件包分开保存：在首次向导里导入本机文件（文件位置任意）或从 Apple 下载即可。</p>
+    <p>AMD64 Linmac26 brings Apple's macOS 26 user space to x86_64 Linux inside one ordinary desktop window, with an outer setup guide and settings modelled after iDroid. The macOS system package is imported from a separate InstallAssistant.pkg file or downloaded from Apple in the first-run guide.</p>
+    <p xml:lang="zh-CN">AMD64 Linmac26 在 Linux 桌面的普通窗口里原生运行 Apple macOS 26 用户空间。macOS 系统包作为独立的 InstallAssistant.pkg 文件与软件包分开保存：在首次向导里导入本机文件（文件位置任意）或从 Apple 下载即可。</p>
   </description>
-  <launchable type="desktop-id">org.ilinuxamd.App.desktop</launchable>
+  <launchable type="desktop-id">org.amd64linmac26.App.desktop</launchable>
   <provides><binary>{APP_BIN}</binary></provides>
   <categories><category>System</category><category>Utility</category></categories>
   <releases>
@@ -199,7 +199,7 @@ METAINFO = f"""<?xml version="1.0" encoding="UTF-8"?>
     </release>
     <release version="00.10" date="2026-12-31">
       <description>
-        <p>v00.10: one single application package (ilinuxamd / iLinuxAMD) delivered as DEB + separate system package. Fixes About This Mac from the Apple menu, live wallpaper preview thumbnails in Wallpaper settings (IOSurface extended pixels, plane offsets/base, CoreVideo bulk/YCC attachments and out-of-line IOSurface replies), and Safari video/page crashes (thread_info scheduling flavors and new-thread port publication so VideoToolbox/AppleH264SW decodes H.264 video; Safari pages and downloads work in testing). Material 3 front end and a Storage &amp; data settings page. Real Metal compositor and Liquid Glass via GPU acceleration. Display modes, single pointer, Dock entries for Apps/Safari, macOS data-volume preparation fixes, AppleCredentialManager protocol support in the kernel, and working user-name/password authorization in Users &amp; Groups.</p>
+        <p>v00.10: one single application package (amd64-linmac26 / AMD64 Linmac26) delivered as DEB + separate system package. Fixes About This Mac from the Apple menu, live wallpaper preview thumbnails in Wallpaper settings (IOSurface extended pixels, plane offsets/base, CoreVideo bulk/YCC attachments and out-of-line IOSurface replies), and Safari video/page crashes (thread_info scheduling flavors and new-thread port publication so VideoToolbox/AppleH264SW decodes H.264 video; Safari pages and downloads work in testing). Material 3 front end and a Storage &amp; data settings page. Real Metal compositor and Liquid Glass via GPU acceleration. Display modes, single pointer, Dock entries for Apps/Safari, macOS data-volume preparation fixes, AppleCredentialManager protocol support in the kernel, and working user-name/password authorization in Users &amp; Groups.</p>
       </description>
     </release>
     <release version="00.03" date="2026-12-30">
@@ -222,11 +222,11 @@ METAINFO = f"""<?xml version="1.0" encoding="UTF-8"?>
 """
 
 COPYRIGHT = """Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
-Upstream-Name: iLinuxAMD
+Upstream-Name: AMD64 Linmac26
 Source: local build
 
 Files: *
-Copyright: 2026 iLinuxAMD contributors; Apfelkern and iDroid contributors (engine)
+Copyright: 2026 AMD64 Linmac26 contributors; Apfelkern and iDroid contributors (engine)
 License: GPL-3.0+
  This program is free software: you can redistribute it and/or modify it under the
  terms of the GNU General Public License as published by the Free Software
@@ -239,36 +239,38 @@ License: GPL-3.0+
  LGPL-3.0; this package does not bundle Qt itself and calls the system copy.
  The GPU acceleration components (gpu-host, reims-graphics.bundle) build on reims-vgpu and
  metal2vulkan, each dual-licensed GPL-2.0-or-later or LGPL-3.0-or-later (their license texts
- are in /usr/share/doc/ilinuxamd/third-party/). The Vulkan driver is the system's Mesa package.
- Icons are original artwork for iLinuxAMD. Apple, macOS, Finder and related names are
+ are in /usr/share/doc/amd64-linmac26/third-party/). The Vulkan driver is the system's Mesa package.
+ Icons are original artwork for AMD64 Linmac26. Apple, macOS, Finder and related names are
  trademarks of Apple Inc. macOS firmware is Apple's software and is not covered by GPL-3.0;
  it is subject to Apple's software license agreement (private use only).
 """
 
-USAGE = f"""iLinuxAMD v{VERSION}（软件包，包名 {PKG_NAME}，应用名 iLinuxAMD）
+USAGE = f"""AMD64 Linmac26 v{VERSION}（软件包，包名 {PKG_NAME}，应用名 AMD64 Linmac26）
 ===============================================
 
 一、交付物（就两样东西，分开放在两个文件夹里）
-  1. 软件包/ilinuxamd_{VERSION}_amd64.deb —— 应用主程序（约 20 MB，包名 ilinuxamd）。
+  1. 软件包/amd64-linmac26_{VERSION}_amd64.deb —— 应用主程序（约 20 MB，包名 amd64-linmac26）。
      双击它，系统的软件安装器会打开，点“安装”即可（安装/升级/卸载都由系统管理）。
   2. 系统包/InstallAssistant.pkg —— macOS 26.7.3（25G342）系统包文件（约 18.4 GB）。
      它与主程序 DEB 分开存放，不塞进 DEB，也不切分片 DEB。
 
 二、第一次打开怎么用系统包
-  1. 在应用菜单打开 iLinuxAMD，跟随向导到“macOS 26 固件”页。
+  1. 在应用菜单打开 AMD64 Linmac26，跟随向导到“macOS 26 固件”页。
   2. 两种获取方式任选：
      - 导入系统包文件…（推荐，离线可用）：点它会打开系统的文件选择窗口，
        在“系统包”文件夹里选中 InstallAssistant.pkg（文件放在任何位置都可以）。
        应用会核对大小与 SHA-256，然后复制一份到自己的数据目录：
-         ~/.local/share/ilinuxamd/firmware/InstallAssistant.pkg
+         ~/.local/share/amd64-linmac26/firmware/InstallAssistant.pkg
      - 从 Apple 下载：在线下载系统包（支持暂停、继续、断点续传与连接数设置）。
   3. 就绪后点“开始准备 macOS 26”，等待解包完成，再点“下一步 → 启动 macOS”。
 
 三、数据放在哪、怎么管理（清晰明了）
-  - 系统包：~/.local/share/ilinuxamd/firmware/InstallAssistant.pkg
-  - 解包后的系统：~/.local/share/ilinuxamd/system/root
-  - 配置：~/.config/ilinuxamd/standard.conf
-  - 日志：~/.local/share/ilinuxamd/logs/
+  - 系统包：~/.local/share/amd64-linmac26/firmware/InstallAssistant.pkg
+  - 解包后的系统：~/.local/share/amd64-linmac26/system/root
+  - 配置：~/.config/amd64-linmac26/standard.conf
+  - 日志：~/.local/share/amd64-linmac26/logs/
+  - 从旧版（iLinuxAMD）升级：首次启动会把原 ~/.local/share/ilinuxamd 与
+    ~/.config/ilinuxamd 自动迁移到新目录（系统包与已解包系统一并移动，不重复占用空间）。
   - 打开设置（Ctrl+Alt+,）→“存储与数据”：可以直接看到每一项的准确路径和占用大小，
     一键打开目录、删除系统包（释放约 18.4 GB）、删除已准备系统（释放约 27 GB）、
     清理未完成的安装临时文件。卸载应用不会自动删除你的个人数据，可先在此清理。
@@ -294,7 +296,7 @@ USAGE = f"""iLinuxAMD v{VERSION}（软件包，包名 {PKG_NAME}，应用名 iLi
 
 五、开源与许可
   - 本项目以 GPL-3.0-or-later 发布（部分文件为 MIT，见源文件 SPDX 头）；第三方组件许可见
-    /usr/share/doc/ilinuxamd/third-party/ 与仓库 THIRD_PARTY_NOTICES.md。
+    /usr/share/doc/amd64-linmac26/third-party/ 与仓库 THIRD_PARTY_NOTICES.md。
   - 源码与开发指南：仓库根 README.md、CONTRIBUTING.md 与 工程区域/docs/架构说明.md。
   - 本项目不包含、不分发 Apple 固件或系统镜像；macOS 相关名称与商标归 Apple Inc. 所有。
 """
@@ -302,6 +304,12 @@ USAGE = f"""iLinuxAMD v{VERSION}（软件包，包名 {PKG_NAME}，应用名 iLi
 def postinst_scripts(dirpath: Path) -> None:
     write_exec(dirpath / "DEBIAN" / "postinst", """#!/bin/sh
 set -e
+# Files of the pre-rename package (ilinuxamd); a dpkg upgrade through Conflicts/Replaces
+# removes the old package itself, this cleans leftovers of a manual install.
+rm -f /usr/bin/ilinuxamd /usr/share/applications/org.ilinuxamd.App.desktop \\
+      /usr/share/metainfo/org.ilinuxamd.App.metainfo.xml
+rm -f /usr/share/icons/hicolor/*/apps/ilinuxamd.svg /usr/share/icons/hicolor/*/apps/ilinuxamd.png
+rm -rf /usr/lib/ilinuxamd /usr/share/doc/ilinuxamd
 if [ -x /usr/bin/gtk-update-icon-cache ]; then
   gtk-update-icon-cache -f -q /usr/share/icons/hicolor 2>/dev/null || true
 fi
@@ -329,7 +337,7 @@ def render_pngs(staging_root: Path) -> None:
         return
     svg = ENGINE / "ilinuxamd" / "assets" / "ilinuxamd.svg"
     for size in (48, 128, 256):
-        out = staging_root / f"usr/share/icons/hicolor/{size}x{size}/apps/ilinuxamd.png"
+        out = staging_root / f"usr/share/icons/hicolor/{size}x{size}/apps/amd64-linmac26.png"
         out.parent.mkdir(parents=True, exist_ok=True)
         run(["inkscape", "--export-type=png", f"--export-width={size}", f"--export-height={size}",
              f"--export-filename={out}", str(svg)], capture=True)
@@ -399,10 +407,10 @@ def build_package() -> Path:
             if lic.is_file():
                 shutil.copy2(lic, third_party / lic.name)
 
-    write_file(pkg_dir / "usr/share/applications/org.ilinuxamd.App.desktop", DESKTOP)
-    write_file(pkg_dir / "usr/share/metainfo/org.ilinuxamd.App.metainfo.xml", METAINFO)
+    write_file(pkg_dir / "usr/share/applications/org.amd64linmac26.App.desktop", DESKTOP)
+    write_file(pkg_dir / "usr/share/metainfo/org.amd64linmac26.App.metainfo.xml", METAINFO)
     assets = ENGINE / "ilinuxamd" / "assets"
-    write_file(pkg_dir / "usr/share/icons/hicolor/scalable/apps/ilinuxamd.svg",
+    write_file(pkg_dir / "usr/share/icons/hicolor/scalable/apps/amd64-linmac26.svg",
                (assets / "ilinuxamd.svg").read_text(encoding="utf-8"))
     render_pngs(pkg_dir)
 
@@ -418,8 +426,10 @@ def build_package() -> Path:
                  "  * Depends on python3-pyside6.qtcore/qtgui/qtwidgets, qt6-svg-plugins, qt6-wayland.\n"
                  "  * Keeps the v00.10 kernel/session fixes (About This Mac, wallpaper previews,\n"
                  "    Safari H.264 video and downloads).\n"
+                 "  * Renamed from iLinuxAMD to AMD64 Linmac26: new package, command, module\n"
+                 "    and data/config directories; old folders migrate on first start.\n"
                  "  * Version 00.11.\n\n"
-                 " -- iLinuxAMD <ilinuxamd@localhost>  Fri, 01 Jan 2027 20:30:00 +0800\n")
+                 " -- AMD64 Linmac26 <amd64-linmac26@localhost>  Fri, 01 Jan 2027 20:30:00 +0800\n")
     (doc_dir / "changelog.Debian.gz").parent.mkdir(parents=True, exist_ok=True)
     (doc_dir / "changelog.Debian.gz").write_bytes(gzip.compress(changelog.encode("utf-8")))
 
@@ -436,7 +446,9 @@ Priority: optional
 Architecture: {ARCH}
 Installed-Size: {size_kb}
 Depends: {depends}
-Maintainer: iLinuxAMD Project <ilinuxamd@localhost>
+Conflicts: ilinuxamd
+Replaces: ilinuxamd
+Maintainer: AMD64 Linmac26 Project <amd64-linmac26@localhost>
 Description: iDroid-style macOS 26 desktop in an ordinary Linux window
  Runs Apple's macOS 26 (x86_64 user space) natively on x86_64 Linux via ikernel,
  with an iDroid-style first-run guide, a unified Qt Widgets (PySide6 + Fusion) interface,
@@ -447,13 +459,13 @@ Description: iDroid-style macOS 26 desktop in an ordinary Linux window
     write_file(pkg_dir / "DEBIAN" / "control", control)
     postinst_scripts(pkg_dir)
 
-    desk_file = pkg_dir / "usr/share/applications/org.ilinuxamd.App.desktop"
-    meta_file = pkg_dir / "usr/share/metainfo/org.ilinuxamd.App.metainfo.xml"
+    desk_file = pkg_dir / "usr/share/applications/org.amd64linmac26.App.desktop"
+    meta_file = pkg_dir / "usr/share/metainfo/org.amd64linmac26.App.metainfo.xml"
     if shutil.which("desktop-file-validate"):
         run(["desktop-file-validate", str(desk_file)])
     if shutil.which("appstreamcli"):
         run(["appstreamcli", "validate", str(meta_file)], capture=True)
-        print("[appstream] validated org.ilinuxamd.App.metainfo.xml")
+        print("[appstream] validated org.amd64linmac26.App.metainfo.xml")
 
     SOFTWARE_DIR.mkdir(parents=True, exist_ok=True)
     deb_path = SOFTWARE_DIR / f"{PKG_NAME}_{VERSION}_{ARCH}.deb"
@@ -463,7 +475,7 @@ Description: iDroid-style macOS 26 desktop in an ordinary Linux window
     return deb_path
 
 
-RELEASE_NOTES = f"""# iLinuxAMD v{VERSION} 发行说明
+RELEASE_NOTES = f"""# AMD64 Linmac26 v{VERSION} 发行说明
 
 ## 这一版的变化（v00.10 → v00.11）
 
@@ -472,7 +484,7 @@ RELEASE_NOTES = f"""# iLinuxAMD v{VERSION} 发行说明
     不跟随桌面环境主题，各 Linux 发行版呈现同一套界面；深/浅主题可在“设置 → 显示与图形”切换。
   - 页面全部由布局管理器（`QVBoxLayout` / `QHBoxLayout` / `QGridLayout` / `QStackedWidget`）排版；
     27 个线稿 SVG 图标编译进 Qt 资源（`resources.qrc → resources.rcc`）随程序走，运行时按主题文字色着色。
-  - 模块化源码在 `工程区域/engine/apfelkern/ilinuxamd_py/`：入口与命令行、主窗口、面板链路、
+  - 模块化源码在 `工程区域/engine/apfelkern/amd64_linmac26_py/`：入口与命令行、主窗口、面板链路、
     引擎进程、首次向导、设置对话框、固件、系统组件、剪贴板共享、网络诊断、版本身份、主题与图标。
   - 命令行与诊断契约保持兼容：`--edition-info`、`--network-check`、`--no-start`、`--guide-step`、
     `--open-settings`、`--settings-page`、`--grab`、`--grab-delay`、`--shot`、`--quit-after`、
@@ -491,7 +503,7 @@ RELEASE_NOTES = f"""# iLinuxAMD v{VERSION} 发行说明
     安装，其余文件复制到访客桌面并自动避让重名）。
   - 访客语言写入 `GlobalPreferences.plist`；App cryptex / Applications 模板补全与
     `fwprep intel -fix/-dock/-launchd`。
-- **打包与依赖**：`ilinuxamd_py` 安装到 `/usr/lib/ilinuxamd/ilinuxamd_py`，`/usr/bin/ilinuxamd`
+- **打包与依赖**：`amd64_linmac26_py` 安装到 `/usr/lib/amd64-linmac26/amd64_linmac26_py`，`/usr/bin/amd64-linmac26`
   改为启动脚本；DEB 依赖系统的 Qt 6 运行库（`python3-pyside6.qtcore`、`python3-pyside6.qtgui`、
   `python3-pyside6.qtwidgets`、`qt6-svg-plugins`、`qt6-wayland`），不重复分发 Qt，包体积保持约 20 MB 以内。
   一键构建不再需要编译 C++ 宿主（保留为默认关闭的参考目标）。
@@ -500,8 +512,8 @@ RELEASE_NOTES = f"""# iLinuxAMD v{VERSION} 发行说明
 
 ## 安装与使用
 
-1. 双击 `软件包/ilinuxamd_{VERSION}_amd64.deb`，在系统软件安装器中点“安装”（旧版会正常升级）。
-2. 打开应用菜单里的 **iLinuxAMD**，在固件页导入 `系统包/InstallAssistant.pkg` 或“从 Apple 下载”，然后“开始准备 macOS 26”→“启动 macOS”。
+1. 双击 `软件包/amd64-linmac26_{VERSION}_amd64.deb`，在系统软件安装器中点“安装”（旧版会正常升级）。
+2. 打开应用菜单里的 **AMD64 Linmac26**，在固件页导入 `系统包/InstallAssistant.pkg` 或“从 Apple 下载”，然后“开始准备 macOS 26”→“启动 macOS”。
 
 ## 限制与说明
 
@@ -516,7 +528,7 @@ RELEASE_NOTES = f"""# iLinuxAMD v{VERSION} 发行说明
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--firmware-pkg", default=str(Path.home() / ".local/share/ilinuxamd/firmware/InstallAssistant.pkg"),
+    ap.add_argument("--firmware-pkg", default=str(Path.home() / ".local/share/amd64-linmac26/firmware/InstallAssistant.pkg"),
                     help="Source InstallAssistant.pkg hard-linked into 系统包/")
     args = ap.parse_args()
 
@@ -525,7 +537,7 @@ def main() -> int:
     SOFTWARE_DIR.mkdir(parents=True, exist_ok=True)
     SYSTEM_PKG_DIR.mkdir(parents=True, exist_ok=True)
 
-    print("=== Building single application package ilinuxamd -> 软件包/ ===", flush=True)
+    print("=== Building single application package amd64-linmac26 -> 软件包/ ===", flush=True)
     deb_path = build_package()
     # The delivery folder holds only the current package: drop earlier versions of the app DEB.
     for stale in SOFTWARE_DIR.glob(f"{PKG_NAME}_*_{ARCH}.deb"):

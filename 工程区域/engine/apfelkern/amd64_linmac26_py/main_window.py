@@ -146,7 +146,7 @@ class MainWindow(QtWidgets.QMainWindow):
         logo.setPixmap(icons.raw_pixmap("logo", 96))
         logo.setAlignment(QtCore.Qt.AlignmentFlag.AlignHCenter)
         lay.addWidget(logo)
-        title = widgets.label("iLinuxAMD", "heroTitle")
+        title = widgets.label("AMD64 Linmac26", "heroTitle")
         title.setAlignment(QtCore.Qt.AlignmentFlag.AlignHCenter)
         lay.addWidget(title)
         sub = widgets.label(

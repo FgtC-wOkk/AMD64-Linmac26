@@ -1,4 +1,4 @@
-# iLinuxAMD Git 工作流规范
+# AMD64 Linmac26 Git 工作流规范
 
 > 适用范围：仓库 `AMD64-Linmac26`（GitHub：<https://github.com/FgtC-wOkk/AMD64-Linmac26>）的维护者、贡献者与各类编码代理/团队。
 > 产品目标、目录纪律与红线以根目录 [AGENTS.md](../../AGENTS.md) 为准；代码与验收规范见
@@ -110,7 +110,7 @@
   GITHUB_TOKEN=... python3 工程区域/scripts/gh_release.py
   ```
 
-  脚本创建 `vXX.XX` 标签与 Release，上传 `ilinuxamd_<版本>_amd64.deb` 与 `SHA256SUMS`，不上传
+  脚本创建 `vXX.XX` 标签与 Release，上传 `amd64-linmac26_<版本>_amd64.deb` 与 `SHA256SUMS`，不上传
   `InstallAssistant.pkg`；令牌只经环境变量传入，不写入仓库、命令参数或对话，Release 地址记入
   `开发历程.md`。
 - 只在合并后的 `main` 上创建 tag；禁止移动或重打已有 tag，除非用户明确要求并在开发历程记录原因。

@@ -16,11 +16,11 @@ from . import edition
 
 
 def gpu_bundle_source() -> str:
-    env = os.environ.get("ILINUXAMD_GPU_BUNDLE", "")
+    env = os.environ.get("AMD64_LINMAC26_GPU_BUNDLE") or os.environ.get("ILINUXAMD_GPU_BUNDLE", "")
     if env and os.path.isfile(os.path.join(env, "Contents", "Info.plist")):
         return env
     cands: list[str] = []
-    libexec = os.environ.get("ILINUXAMD_LIBEXEC", "")
+    libexec = os.environ.get("AMD64_LINMAC26_LIBEXEC") or os.environ.get("ILINUXAMD_LIBEXEC", "")
     if libexec:
         cands += [os.path.join(libexec, "..", "gpu"), os.path.join(libexec, "gpu")]
     cands += [

@@ -1,6 +1,6 @@
 # 第三方组件与许可声明（THIRD_PARTY_NOTICES）
 
-iLinuxAMD 自身以 **GPL-3.0-or-later** 发布（全文见根目录 [LICENSE](LICENSE)）。本文件列出随项目
+AMD64 Linmac26 自身以 **GPL-3.0-or-later** 发布（全文见根目录 [LICENSE](LICENSE)）。本文件列出随项目
 源码或交付包一起分发的第三方组件、其许可证与文本位置。
 
 ## 1. 随交付包分发的组件
@@ -8,8 +8,8 @@ iLinuxAMD 自身以 **GPL-3.0-or-later** 发布（全文见根目录 [LICENSE](L
 | 组件 | 用途 | 许可证（SPDX） | 许可证文本位置 |
 | --- | --- | --- | --- |
 | Apfelkern / iDroid `ikernel` 及其内核、fwprep、会话程序衍生部分 | 引擎与固件准备 | `GPL-3.0-or-later` | 根目录 `LICENSE` |
-| reims-vgpu（`gpu-host` 与 `reims-graphics.bundle`） | 虚拟 GPU 宿主与访客 Metal 插件 | `GPL-2.0-or-later OR LGPL-3.0-or-later`（本项目按 LGPL-3.0-or-later 使用） | `工程区域/engine/gpu-host/licenses/reims-vgpu-LICENSE`、`LICENSE-LGPL-3.0`；包内 `/usr/share/doc/ilinuxamd/third-party/` |
-| metal2vulkan（`gpu-host` 内嵌运行时） | 访客 Metal 到 Vulkan 的翻译与运行时 | `GPL-2.0-or-later OR LGPL-3.0-or-later` | `工程区域/engine/gpu-host/licenses/metal2vulkan-LICENSE`、`LICENSE-LGPL-3.0`；包内 `/usr/share/doc/ilinuxamd/third-party/` |
+| reims-vgpu（`gpu-host` 与 `reims-graphics.bundle`） | 虚拟 GPU 宿主与访客 Metal 插件 | `GPL-2.0-or-later OR LGPL-3.0-or-later`（本项目按 LGPL-3.0-or-later 使用） | `工程区域/engine/gpu-host/licenses/reims-vgpu-LICENSE`、`LICENSE-LGPL-3.0`；包内 `/usr/share/doc/amd64-linmac26/third-party/` |
+| metal2vulkan（`gpu-host` 内嵌运行时） | 访客 Metal 到 Vulkan 的翻译与运行时 | `GPL-2.0-or-later OR LGPL-3.0-or-later` | `工程区域/engine/gpu-host/licenses/metal2vulkan-LICENSE`、`LICENSE-LGPL-3.0`；包内 `/usr/share/doc/amd64-linmac26/third-party/` |
 | Qt 6（Core/Gui/Widgets/Network/DBus） | 宿主图形界面 | `LGPL-3.0`（系统动态库，不随包静态分发） | 由发行版包提供（`libqt6core6t64` 等） |
 | Mesa Vulkan 驱动（`mesa-vulkan-drivers`） | 宿主 Vulkan 设备 | 由发行版提供（MIT 等） | 系统包，不随本项目分发 |
 | `tools/fwprep/aea/` | 固件 AEA 解密读取（取自 `blacktop/ipsw` v3.1.758） | `MIT` | `工程区域/engine/apfelkern/tools/fwprep/aea/LICENSE` |
