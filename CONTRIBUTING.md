@@ -107,22 +107,36 @@ sh 工程区域/engine/apfelkern/scripts/test-guest.sh
 ## 4. 版本规则与文档同步
 
 - 版本号 `XX.XX`：整数位用于大功能/架构升级，小数位用于修复、优化与微调。
-- 每次版本变更需同步：
+- 每次版本变更需同步（门禁第 3 项核对其中前 6 处版本载体：`Edition.h`、`edition.py`、
+  `build_deb.py`、`verify_release.py`、`SECURITY.md`、`README.md`）：
   1. `工程区域/engine/apfelkern/ilinuxamd/Edition.h`（`ILINUXAMD_VERSION`）
-  2. `工具链和资源文件必存档/构建与打包/build_deb.py`（`VERSION`、changelog、RELEASE_NOTES、USAGE）
-  3. `工程区域/tests/verify_release.py`（`APP_VERSION` 与文案）
-  4. `工程区域/docs/版本路线与已知限制.md`（新版本章节，事实与实测数据）
-  5. `工程区域/docs/检验报告-vXX.XX.md`（验收结果与证据）
+  2. `工程区域/engine/apfelkern/amd64_linmac26_py/edition.py`（`VERSION`）
+  3. `工具链和资源文件必存档/构建与打包/build_deb.py`（`VERSION`、changelog、RELEASE_NOTES、USAGE）
+  4. `工程区域/tests/verify_release.py`（`APP_VERSION` 与文案）
+  5. `SECURITY.md`（“当前受支持版本”）
+  6. `README.md`（“当前版本”）
+  7. `工程区域/docs/版本路线与已知限制.md`（新版本章节，事实与实测数据）
+  8. `工程区域/docs/检验报告-vXX.XX.md`（验收结果与证据）
 - 发行说明、使用说明由 `build_deb.py` 生成到 `工程区域/docs/`，不要手改生成结果后忘记源头。
 - 涉及上游组件变更时，更新 `工程区域/docs/组件版本与上游更新.md`；涉及 iDroid 能力对照时更新
   `工程区域/docs/iDroid对齐记录.md`。
 
 ## 5. 测试与验收要求
 
+### 测试分层
+
+| 层 | 需要什么 | 怎么跑 |
+| --- | --- | --- |
+| 纯 Python 单测 | 无（不需要 PySide6、固件或真实根） | `python3 -B -m unittest discover -s 工程区域/tests -p 'test_*.py' -v`（CI 运行；覆盖 `config.py`、`edition.py` 等不依赖 Qt 的模块） |
+| Qt 宿主单测 | PySide6 + `QT_QPA_PLATFORM=offscreen` | `panel_link.py`、`engine.py` 等顶层 import PySide6 的模块，归 L2 本地脚本或后续 Qt job（v00.12 起在 CONTRIBUTING 此处登记） |
+| L2 无固件验收 | `ikernel-stub`，无 Apple 固件、无真实根 | 以 `ikernel-stub` 为对端的固定脚本（v00.12 随 #20 落地，脚本路径写入 `工程区域/tests/` 与本表） |
+| L3 有固件/真实根 | `InstallAssistant.pkg`、已准备系统根、真实桌面 | `python3 工程区域/tests/verify_release.py`、`sh scripts/test-root.sh <系统根>`、`sh scripts/test-guest.sh` |
+
 提交前至少运行：
 
 ```bash
 python3 工程区域/tests/check_hygiene.py
+python3 -B -m unittest discover -s 工程区域/tests -p 'test_*.py' -v
 python3 工程区域/tests/verify_release.py
 cd 工程区域/engine/apfelkern
 sh scripts/test-guest.sh
