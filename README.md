@@ -87,7 +87,7 @@ bash 工具链和资源文件必存档/构建与打包/一键构建.sh
 python3 工程区域/tests/verify_release.py          # 交付与实机启动验收
 python3 工程区域/tests/check_hygiene.py           # 开源规范与仓库卫生检查
 cd 工程区域/engine/apfelkern
-sh scripts/test-root.sh /home/wokk/.local/share/ilinuxamd/system/root   # 根文件系统行为
+sh scripts/test-root.sh "$HOME/.local/share/ilinuxamd/system/root"   # 根文件系统行为（需已准备系统）
 sh scripts/test-guest.sh                                                # 访客测试程序
 ```
 
@@ -116,6 +116,7 @@ sh scripts/test-guest.sh                                                # 访客
 - [工程区域/docs/iDroid对齐记录.md](工程区域/docs/iDroid对齐记录.md)：与上游 iDroid 的能力对照
 - [工程区域/docs/第二阶段规划.md](工程区域/docs/第二阶段规划.md)：第二阶段目标、开源合规要求、上游跟进与持续更新流程
 - [工程区域/docs/开发历程.md](工程区域/docs/开发历程.md)：第二阶段起的进展与上游核对记录
+- [工程区域/docs/根因收口与契约化方案.md](工程区域/docs/根因收口与契约化方案.md)：修复判类、根因结论、影响面与契约化整改/回归范围
 - [SECURITY.md](SECURITY.md)：安全漏洞报告与隐私说明
 - [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)：社区行为准则
 - `工程区域/docs/发行说明-vXX.XX.md`、`使用说明-vXX.XX.txt`、`检验报告-vXX.XX.md`：各版本发行与验收记录
