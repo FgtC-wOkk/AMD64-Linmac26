@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Release verification suite for AMD64 Linmac26 v00.11 (one package: DEB + system package).
+"""Release verification suite for AMD64 Linmac26 v00.12 (one package: DEB + system package).
 
 Checks the fixed user folder layout, single-package rule, metadata, GPU payload, validators,
 --edition-info, MD3 UI screenshots from the delivered DEB, system package integrity, and a
@@ -29,7 +29,7 @@ PROJECT = next((p for p in (Path(__file__).resolve().parents[1], ROOT / "工程�
 OUT = ROOT / "产物作品储存与交付"
 SW_DIR = OUT / "软件包"
 SYSPKG_DIR = OUT / "系统包"
-APP_VERSION = "00.11"
+APP_VERSION = "00.12"
 EXPECTED_PKG_SIZE = 18_388_869_343
 EXPECTED_PKG_SHA = "3d9551b7a18c1fa2f86e7002a132ec3db34d7915fa842cb1e890480b51be4ef3"
 
@@ -142,7 +142,7 @@ def main() -> int:
 
     # 2. Metadata & GPU payload
     fs = field(deb, "Package", "Version", "Architecture", "Depends", "Conflicts", "Replaces")
-    check("包名/版本/架构正确（amd64-linmac26 00.11 amd64）",
+    check("包名/版本/架构正确（amd64-linmac26 00.12 amd64）",
           fs.get("Package") == "amd64-linmac26" and fs.get("Version") == APP_VERSION and fs.get("Architecture") == "amd64")
     files = regular_files(deb)
     check("主程序为小 DEB（<50MB，不含固件）",
@@ -196,7 +196,7 @@ def main() -> int:
 
         p_info = run([str(ext / "usr/bin/amd64-linmac26"), "--edition-info"])
         info = json.loads(p_info.stdout)
-        check("--edition-info 标识为单一 AMD64 Linmac26 且版本 00.11",
+        check("--edition-info 标识为单一 AMD64 Linmac26 且版本 00.12",
               info.get("productName") == "AMD64 Linmac26" and info.get("packageName") == "amd64-linmac26"
               and info.get("fullEdition") is False and info.get("version") == APP_VERSION,
               f"{info.get('productName')} v{info.get('version')}")

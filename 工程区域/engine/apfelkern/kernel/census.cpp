@@ -2,7 +2,6 @@
 
 #include "census.h"
 
-#include <pthread.h>
 #include <time.h>
 #include <unistd.h>
 
@@ -139,20 +138,6 @@ void init() {
   if (g_table) return;
   g_table = shm::make<Table>();
   g_table->last_dump_ns = now_ns();
-  pthread_t t;
-  pthread_attr_t attr;
-  pthread_attr_init(&attr);
-  pthread_attr_setdetachstate(&attr, PTHREAD_CREATE_DETACHED);
-  if (pthread_create(&t, &attr, [](void*) -> void* {
-        for (;;) {
-          struct timespec ts = {10, 0};
-          nanosleep(&ts, nullptr);
-          maybe_periodic();
-        }
-      }, nullptr) != 0) {
-    // No timer thread: counts are still dumped when a guest process exits.
-  }
-  pthread_attr_destroy(&attr);
 }
 
 void note_missing(const char* file, int line, const char* fmt) {

@@ -2,7 +2,7 @@
 
 ## 支持范围
 
-当前受支持版本为 **v00.11**（`amd64-linmac26 --edition-info` 可查版本与包名）。
+当前受支持版本为 **v00.12**（`amd64-linmac26 --edition-info` 可查版本与包名）。
 
 范围包括本仓库与交付包中的组件：宿主 `amd64-linmac26`（PySide6 + Qt Widgets 界面、向导与设置）、`ikernel`、`fwprep`、
 `apfelkern-session`、`gpu-host`（含 reims-vgpu 与 metal2vulkan 运行时）、访客图形插件

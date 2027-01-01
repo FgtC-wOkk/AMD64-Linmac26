@@ -6,7 +6,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-VERSION = "00.11"
+VERSION = "00.12"
 PRODUCT_NAME = "AMD64 Linmac26"
 PACKAGE_NAME = "amd64-linmac26"
 DESKTOP_ID = "org.amd64linmac26.App"
