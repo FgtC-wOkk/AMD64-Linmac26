@@ -1,0 +1,130 @@
+# 参与 iLinuxAMD 开发（CONTRIBUTING）
+
+感谢你愿意参与。本文件说明开发环境、代码规范、测试要求和提交流程；项目目标、目录纪律与
+红线以根目录 [AGENTS.md](AGENTS.md) 为准。
+
+## 1. 开始之前
+
+- **先读文档**：[README.md](README.md)、[AGENTS.md](AGENTS.md)、
+  [工程区域/README.md](工程区域/README.md)、
+  [工程区域/docs/架构说明.md](工程区域/docs/架构说明.md)。
+- **不要提交 Apple 内容**：固件、`InstallAssistant.pkg`、系统根、共享缓存、plist 与设备树
+  一律不得进入仓库、补丁或测试夹具。`源代码资产/` 只读参考，不修改、不在其中构建。
+- **Clean-room**：可以阅读 Apple 公开文档/开源代码理解行为，但不复制 APSL 代码；接口名、
+  调用号与结构体布局需在文件注释中注明来源。
+- **红线操作需先与维护者确认**：安装系统软件（`sudo`/`apt`）、修改系统配置或环境变量、
+  删除用户文件、改变产品路线或版本规则、公开发布含 Apple 固件的包。
+
+## 2. 开发环境与构建
+
+所有工具链都已归档在 `工具链和资源文件必存档/`，构建无需 root、可离线复现：
+
+- Go 1.26.5（`工具链/go`）：构建 `fwprep`
+- Android NDK r27c（`工具链/android-ndk-r27c`）：构建 `ikernel` 与 `p0probe`
+- CMake + Ninja + C++20 编译器 + Qt6 开发包：构建宿主 `ilinuxamd`
+- `工具链/lld/ld64.lld` 与 `clang`：构建访客会话程序 `apfelkern-session`
+- 离线 Rust 工具链与 cargo 缓存：重建 `gpu-host` 时使用（见上游台账）
+
+常用命令：
+
+```bash
+# 一键编译 + 打包 + 验收（交付目录只保留当前版本文件）
+bash 工具链和资源文件必存档/构建与打包/一键构建.sh --verify
+
+# 仅编译（引擎、内核、fwprep、会话程序）
+bash 工具链和资源文件必存档/构建与打包/一键构建.sh
+
+# 增量编译（只改了引擎/宿主时）
+cd 工程区域/engine/apfelkern && ninja -C build
+
+# 仅重建内核
+ninja -C 工程区域/engine/apfelkern/build/kernel
+
+# 验收与测试
+python3 工程区域/tests/verify_release.py      # 交付与实机启动验收（含真实 macOS 26 启动）
+python3 工程区域/tests/check_hygiene.py       # 许可证头、必需文档、仓库卫生
+sh 工程区域/engine/apfelkern/scripts/test-root.sh <系统根>
+sh 工程区域/engine/apfelkern/scripts/test-guest.sh
+```
+
+测试临时目录必须使用 `.il-verify-*` / `.il-live-*` 前缀并在结束时用系统 `rm` 删除；不要在
+家目录或 `/tmp` 遗留脚本、日志或转储。
+
+## 3. 代码规范
+
+### 通用
+
+- **许可证头**：每个首方源文件第 2 行（`#!` 之后）写 `SPDX-License-Identifier: GPL-3.0-or-later`；
+  `tools/fwprep/aea/` 下沿用上游 MIT。`check_hygiene.py` 会检查。
+- **语言**：引擎与宿主源码注释用英文；面向用户的文案、发行/使用说明与产品文档用中文。
+- **注释只写事实**：技术事实、不变量与取舍原因；不写改动过程、时间线、情绪、评价与推测，
+  不使用第一人称。
+- **小步提交**：一个提交解决一件事，提交信息说明动机与验证方式；不要混入无关格式化。
+
+### C++ / Qt（宿主与内核）
+
+- 宿主代码遵循 Qt6 Widgets 与现有 MD3 组件结构（`ilinuxamd/Md3.*`、`HostWindow.*`、
+  `MacSettingsDialog.*`、`SetupGuide.*`）；不得使用高于声明依赖下限的 Qt API（Qt 6.4 起，
+  必要时用 `#if QT_VERSION`）。
+- 内核位于 `kernel/`，直接与 iDroid 上游同构：新增 x86_64 代码优先放新文件
+  （`kernel/arch/x86_64/` 等）；修改来自 iDroid 的文件要小，并用 `Apfelkern:` 开头注释说明。
+- 端口/协议保持兼容：面板链路（`kernel/hostlink.cpp`、`IDFB/IDPR/IDKY/...`）与
+  `kernel/gpu_link.h` 只能追加，不改变既有格式语义。
+- 编译新增代码零告警；不要留下调试日志（调试输出用 `--log missing,frames,...` 掩码门控）。
+
+### Go（`tools/fwprep/`）
+
+- 运行 `gofmt -w tools/fwprep` 保持格式；`go test ./...` 须通过（如本机有测试）。
+- `fwprep` 是唯一准备/修复固件根的工具，不要在别处写第二个改根脚本。
+- `-fix`（每次启动执行）必须幂等，并在清理 launchd 后重新应用 Intel 会话替换。
+
+### Python / Shell（测试、打包与辅助脚本）
+
+- 仅用标准库；脚本入口带职责清晰的模块 docstring。
+- 打包脚本 `build_deb.py` 必须按二进制真实符号声明依赖下限，不得钉死构建机版本；
+  交付目录只允许当前 `ilinuxamd_<版本>_amd64.deb`、`InstallAssistant.pkg` 与 `SHA256SUMS`。
+- 删除大目录使用 `/usr/bin/rm`，避免桌面安全删除拦截。
+
+## 4. 版本规则与文档同步
+
+- 版本号 `XX.XX`：整数位用于大功能/架构升级，小数位用于修复、优化与微调。
+- 每次版本变更需同步：
+  1. `工程区域/engine/apfelkern/ilinuxamd/Edition.h`（`ILINUXAMD_VERSION`）
+  2. `工具链和资源文件必存档/构建与打包/build_deb.py`（`VERSION`、changelog、RELEASE_NOTES、USAGE）
+  3. `工程区域/tests/verify_release.py`（`APP_VERSION` 与文案）
+  4. `工程区域/docs/版本路线与已知限制.md`（新版本章节，事实与实测数据）
+  5. `工程区域/docs/检验报告-vXX.XX.md`（验收结果与证据）
+- 发行说明、使用说明由 `build_deb.py` 生成到 `工程区域/docs/`，不要手改生成结果后忘记源头。
+- 涉及上游组件变更时，更新 `工程区域/docs/组件版本与上游更新.md`；涉及 iDroid 能力对照时更新
+  `工程区域/docs/iDroid对齐记录.md`。
+
+## 5. 测试与验收要求
+
+提交前至少运行：
+
+```bash
+python3 工程区域/tests/check_hygiene.py
+python3 工程区域/tests/verify_release.py
+cd 工程区域/engine/apfelkern
+sh scripts/test-guest.sh
+sh scripts/test-root.sh <系统根路径>
+```
+
+修改显示、GPU、输入或固件准备逻辑时，还需在真实桌面会话复核并在检验报告记录命令、环境与
+实测数据（帧率、日志行、截图）；没有实测的结论不得写成已验证。
+
+## 6. 提交与 Pull Request
+
+- 推荐分支命名：`fix/...`、`feat/...`、`docs/...`。
+- 提交信息用祈使句说明“做了什么与为什么”，如 `kernel: write the framebuffer VBL fields at
+  the panel refresh rate`。
+- PR 描述包含：变更摘要、验证命令与结果、已知限制或后续项；涉及 UI 时附实际运行截图。
+- 不要在 PR 中包含生成物（`build/`、`work/`、`__pycache__`、临时日志、打包暂存）。
+- 贡献按 GPL-3.0-or-later 授权（`tools/fwprep/aea/` 的 MIT 部分保留原许可）。
+
+## 7. 报告问题
+
+请附：iLinuxAMD 版本（设置 → 关于 或 `ilinuxamd --edition-info`）、Linux 发行版与内核、
+GPU 与 Vulkan 驱动、复现步骤、内核/应用日志（设置 → 反馈与诊断 → 导出诊断报告，或
+`ilinuxamd --network-check` 网络诊断输出），以及系统包 SHA-256。不要附包含 Apple 固件内容
+的文件。

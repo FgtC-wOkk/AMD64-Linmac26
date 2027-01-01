@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="iLinuxAMD">
+  <defs>
+    <linearGradient id="il-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#16295c"/>
+      <stop offset="0.55" stop-color="#0d4a66"/>
+      <stop offset="1" stop-color="#0b7a5c"/>
+    </linearGradient>
+    <linearGradient id="il-sheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="0.45" stop-color="#ffffff" stop-opacity="0.03"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="il-apple" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff6b5e"/>
+      <stop offset="0.5" stop-color="#ef3b3a"/>
+      <stop offset="1" stop-color="#b3141f"/>
+    </linearGradient>
+    <linearGradient id="il-beak" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbbf24"/>
+      <stop offset="1" stop-color="#f97316"/>
+    </linearGradient>
+    <linearGradient id="il-belly" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#dbe4ef"/>
+    </linearGradient>
+    <radialGradient id="il-glow" cx="0.25" cy="0.18" r="0.9">
+      <stop offset="0" stop-color="#7dd3fc" stop-opacity="0.35"/>
+      <stop offset="0.5" stop-color="#7dd3fc" stop-opacity="0.06"/>
+      <stop offset="1" stop-color="#7dd3fc" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="16" y="16" width="480" height="480" rx="116" fill="url(#il-bg)"/>
+  <rect x="16" y="16" width="480" height="480" rx="116" fill="url(#il-glow)"/>
+  <rect x="16" y="16" width="480" height="480" rx="116" fill="url(#il-sheen)"/>
+  <rect x="19" y="19" width="474" height="474" rx="113" fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="3"/>
+
+  <ellipse cx="256" cy="414" rx="150" ry="22" fill="#000000" fill-opacity="0.28"/>
+  <g>
+    <!-- feet -->
+    <ellipse cx="202" cy="404" rx="46" ry="18" fill="url(#il-beak)"/>
+    <ellipse cx="310" cy="404" rx="46" ry="18" fill="url(#il-beak)"/>
+    <!-- flippers -->
+    <path d="M150 268 C112 300 106 362 136 392 C150 370 156 330 168 300 Z" fill="#0b1220"/>
+    <path d="M362 268 C400 300 406 362 376 392 C362 370 356 330 344 300 Z" fill="#0b1220"/>
+    <!-- body -->
+    <path d="M256 132 C338 132 386 214 386 302 C386 372 334 410 256 410 C178 410 126 372 126 302 C126 214 174 132 256 132 Z" fill="#0b1220"/>
+    <path d="M256 138 C330 138 374 216 374 300" fill="none" stroke="#3b82f6" stroke-opacity="0.35" stroke-width="5" stroke-linecap="round"/>
+    <!-- belly -->
+    <ellipse cx="256" cy="322" rx="92" ry="84" fill="url(#il-belly)"/>
+    <!-- eyes -->
+    <ellipse cx="224" cy="196" rx="25" ry="30" fill="#ffffff"/>
+    <ellipse cx="288" cy="196" rx="25" ry="30" fill="#ffffff"/>
+    <circle cx="230" cy="200" r="11" fill="#0b1220"/>
+    <circle cx="282" cy="200" r="11" fill="#0b1220"/>
+    <circle cx="234" cy="196" r="4" fill="#ffffff"/>
+    <circle cx="286" cy="196" r="4" fill="#ffffff"/>
+    <!-- beak -->
+    <path d="M256 196 L296 214 L256 232 L216 214 Z" fill="url(#il-beak)" stroke="#c2410c" stroke-width="3" stroke-linejoin="round"/>
+    <!-- apple on belly -->
+    <g>
+      <path d="M256 280 C226 264 194 288 194 320 C194 352 224 372 256 366 C288 372 318 352 318 320 C318 288 286 264 256 280 Z" fill="url(#il-apple)"/>
+      <path d="M256 282 C252 266 254 254 262 244" fill="none" stroke="#6b3410" stroke-width="8" stroke-linecap="round"/>
+      <path d="M262 250 C274 228 300 226 312 236 C298 252 278 258 262 250 Z" fill="#34d399"/>
+      <path d="M222 300 C228 288 238 282 248 282" fill="none" stroke="#ffffff" stroke-opacity="0.55" stroke-width="8" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>

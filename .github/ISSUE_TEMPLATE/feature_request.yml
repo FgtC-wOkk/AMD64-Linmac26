@@ -1,0 +1,27 @@
+name: 功能建议
+description: 提出与 iDroid 体验对齐或开源协作相关的建议
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 问题与使用场景
+      description: 现在遇到什么限制？希望达到什么效果？
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建议方案
+      description: 可选；如有上游 iDroid / Apfelkern / GPU 栈对应机制或 PR，可附链接
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: compliance
+    attributes:
+      label: 合规确认
+      options:
+        - label: 建议内容不含 Apple 固件或任何授权受限的 Apple 内容
+          required: true

@@ -1,0 +1,68 @@
+name: 缺陷报告
+description: 报告 iLinuxAMD 的问题（不要附任何 Apple 固件、系统包或令牌）
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈。提交前请先看 `README.md` 的已知限制，并确认报告中**不包含** Apple 固件、
+        `InstallAssistant.pkg`、解包系统根、plist、设备树或访问令牌。
+
+  - type: input
+    id: version
+    attributes:
+      label: iLinuxAMD 版本
+      description: "`ilinuxamd --edition-info` 的输出（或设置 → 关于）"
+      placeholder: "iLinuxAMD v00.10（ilinuxamd / 00.10）"
+    validations:
+      required: true
+
+  - type: input
+    id: distro
+    attributes:
+      label: Linux 发行版与内核
+      placeholder: "例如 Debian forky，uname -r 输出"
+    validations:
+      required: true
+
+  - type: input
+    id: gpu
+    attributes:
+      label: GPU 与 Vulkan 驱动
+      description: "例如 `vulkaninfo --summary` 摘要"
+    validations:
+      required: false
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: "启动方式（DEB / 源码构建）、操作顺序、出现时间"
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望结果与实际结果
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志与诊断
+      description: "设置 → 反馈与诊断 → 导出诊断报告，或 `ilinuxamd --network-check`；请删去任何敏感信息"
+      render: text
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: compliance
+    attributes:
+      label: 合规确认
+      options:
+        - label: 报告中不包含 Apple 固件、InstallAssistant.pkg、系统根、plist、设备树或访问令牌
+          required: true
+        - label: 已尝试在已知限制文档中查找该问题
+          required: false

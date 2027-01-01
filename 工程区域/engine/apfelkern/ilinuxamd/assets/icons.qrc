@@ -1,0 +1,8 @@
+<RCC>
+  <qresource prefix="/">
+    <file alias="icons/ilinuxamd.svg">ilinuxamd.svg</file>
+    <file alias="icons/ilinuxamd-full.svg">ilinuxamd-full.svg</file>
+    <file alias="icons/ilinuxamd.png">icon-std-256.png</file>
+    <file alias="icons/ilinuxamd-full.png">icon-full-256.png</file>
+  </qresource>
+</RCC>

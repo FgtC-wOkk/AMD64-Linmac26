@@ -1,0 +1,102 @@
+{
+  "version": "00.10",
+  "passed": 19,
+  "total": 19,
+  "results": [
+    {
+      "name": "交付根目录精确为 软件包/、系统包/、SHA256SUMS",
+      "ok": true,
+      "detail": "['SHA256SUMS', '系统包', '软件包']"
+    },
+    {
+      "name": "软件包/ 内精确只有一个当前主程序 DEB（无子目录、无旧版本残留）",
+      "ok": true,
+      "detail": "['ilinuxamd_00.10_amd64.deb']"
+    },
+    {
+      "name": "系统包/ 内精确只有 InstallAssistant.pkg（无子目录、无旧版本残留）",
+      "ok": true,
+      "detail": "['InstallAssistant.pkg']"
+    },
+    {
+      "name": "开源规范与仓库卫生检查通过（文档/SPDX/版本一致/无临时残留）",
+      "ok": true,
+      "detail": "all hygiene checks passed"
+    },
+    {
+      "name": "包名/版本/架构正确（ilinuxamd 00.10 amd64）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "主程序为小 DEB（<50MB，不含固件）",
+      "ok": true,
+      "detail": "21227424 bytes"
+    },
+    {
+      "name": "依赖含 mesa-vulkan-drivers，不依赖固件分包，无冲突声明",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "内置 GPU 组件（gpu-host、编译助手、访客 Metal 插件、第三方许可）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop-file-validate 零告警通过",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "appstreamcli validate 通过",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "--edition-info 标识为单一 iLinuxAMD 且版本 00.10",
+      "ok": true,
+      "detail": "iLinuxAMD v00.10"
+    },
+    {
+      "name": "网络诊断命令可用（接口 / DNS / HTTPS 分项报告）",
+      "ok": true,
+      "detail": "网络接口 · wlp1s0 (192.168.5.182) · lxcbr0 (10.0.3.1) · docker0 (172.17.0.1) | DNS · 通过 — example.com → 172.66.147.243, 104.20.23.154, 2606:4700:10::6814:179a, 2606:4700:10::ac42:93f3 "
+    },
+    {
+      "name": "从交付 DEB 启动 MD3 界面并截图正常（固件页与存储管理页）",
+      "ok": true,
+      "detail": "firmware=124905, storage=141836"
+    },
+    {
+      "name": "独立系统包在 系统包/InstallAssistant.pkg，大小与 SHA-256 正确",
+      "ok": true,
+      "detail": "3d9551b7a18c1fa2"
+    },
+    {
+      "name": "交付系统包与原 Apple 安装包逐字节一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "根目录 SHA256SUMS 与两个当前交付文件一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "从交付 DEB 启动后 ikernel 与 gpu-host 在运行",
+      "ok": true,
+      "detail": "ikernel=164, gpu-host=1"
+    },
+    {
+      "name": "到点正常退出（rc=0）且实屏抓图为真实桌面",
+      "ok": true,
+      "detail": "rc=0, size=1118170"
+    },
+    {
+      "name": "关闭后无残留 ikernel / gpu-host 进程",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}
