@@ -103,6 +103,9 @@ sh 工程区域/engine/apfelkern/scripts/test-guest.sh
 - 打包脚本 `build_deb.py` 必须按二进制真实符号声明依赖下限，不得钉死构建机版本；
   交付目录只允许当前 `amd64-linmac26_<版本>_amd64.deb`、`InstallAssistant.pkg` 与 `SHA256SUMS`。
 - 删除大目录使用 `/usr/bin/rm`，避免桌面安全删除拦截。
+- 仿真边界账本：`工程区域/docs/sim-ledger.json` 由 `python3 工程区域/tests/export_sim_ledger.py` 从
+  `kernel/*.cpp` 的 `ILOG(kMissing, ...)` 与 `NOTE_TOLERANT(...)` 机械导出；新增宽容路径必须带账本条目
+  （改完源码后重跑导出脚本，`--check` 可校验是否过期）。
 
 ## 4. 版本规则与文档同步
 

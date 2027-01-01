@@ -1625,10 +1625,13 @@ bool fs_call(Ctx& c, int n, const uint64_t* a, Sys* out) {
     case B_getpriority: *out = Sys::ok(0); return true;
     case B_setpriority: *out = Sys::ok(); return true;
     case B_mount: case B_unmount: case B_fmount: case B_funmount:
-      if (n == B_mount || n == B_unmount)
+      if (n == B_mount || n == B_unmount) {
         ILOG(kMissing, "%s %s: pretended", bsd_name(n), n == B_mount ? gstr(a[1]) : gstr(a[0]));
-      else
+        NOTE_TOLERANT("bsd_fs", "%s", bsd_name(n));
+      } else {
         ILOG(kMissing, "%s fd %lld: pretended", bsd_name(n), (long long)a[n == B_fmount ? 1 : 0]);
+        NOTE_TOLERANT("bsd_fs", "%s", bsd_name(n));
+      }
       *out = Sys::ok();
       return true;
     default:

@@ -1,0 +1,871 @@
+{
+  "version": 1,
+  "issue": "#6-a",
+  "note": "机械导出的仿真边界账本初版：每条为 kernel/*.cpp 的一个 kMissing 日志点或 NOTE_TOLERANT 命中点。",
+  "entries": [
+    {
+      "kind": "missing",
+      "category": "bsd",
+      "name": "%s request %#x ('%c' %u, %u bytes): zeroes",
+      "position": "bsd.cpp:2465",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/bsd",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "bsd",
+      "name": "%s(%llu, %llu)",
+      "position": "bsd.cpp:2009",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/bsd",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "bsd",
+      "name": "__mac_syscall %s %u",
+      "position": "bsd.cpp:2229",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/bsd",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "bsd",
+      "name": "__mac_syscall Quarantine %u",
+      "position": "bsd.cpp:2226",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/bsd",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "bsd",
+      "name": "aio signal %d: guest signal has no handler",
+      "position": "bsd.cpp:2500",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/bsd",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "bsd",
+      "name": "bsd %s (%d)",
+      "position": "bsd.cpp:2508",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/bsd",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "bsd",
+      "name": "fcntl cmd %d",
+      "position": "bsd.cpp:571",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/bsd",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "bsd",
+      "name": "fsgetpath dev %#x ino %llu",
+      "position": "bsd.cpp:2451",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/bsd",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "bsd",
+      "name": "ioctl %#llx",
+      "position": "bsd.cpp:1786",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/bsd",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "bsd",
+      "name": "openbyid_np dev %#x ino %llu: not seen",
+      "position": "bsd.cpp:2368",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/bsd",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "bsd",
+      "name": "terminate_with_payload: pid %d ends pid %d: %s",
+      "position": "bsd.cpp:2334",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/bsd",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "bsd_fs",
+      "name": "%s %s: pretended",
+      "position": "bsd_fs.cpp:1629",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/bsd_fs",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "bsd_fs",
+      "name": "%s fd %lld: pretended",
+      "position": "bsd_fs.cpp:1632",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/bsd_fs",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "bsd_fs",
+      "name": "%s: lookup options %#llx are not kept",
+      "position": "bsd_fs.cpp:1340",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/bsd_fs",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "bsd_fs",
+      "name": "getattrlist %s: unsupported attrs common %#x vol %#x dir %#x file %#x",
+      "position": "bsd_fs.cpp:390",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/bsd_fs",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "bsd_fs",
+      "name": "renameatx_np flags %#x",
+      "position": "bsd_fs.cpp:1056",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/bsd_fs",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "bsd_fs",
+      "name": "setattrlist: a volume's name is not kept",
+      "position": "bsd_fs.cpp:770",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/bsd_fs",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "bsd_fs",
+      "name": "setattrlist: common attributes %#x are not kept",
+      "position": "bsd_fs.cpp:774",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/bsd_fs",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "bsd_misc",
+      "name": "fileport_makefd: pid %d fd %d: %s",
+      "position": "bsd_misc.cpp:216",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/bsd_misc",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "bsd_misc",
+      "name": "persona op %u",
+      "position": "bsd_misc.cpp:288",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/bsd_misc",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "bsd_net",
+      "name": "listen fd %d: not bound to the loopback interface (%s)",
+      "position": "bsd_net.cpp:1205",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/bsd_net",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "bsd_net",
+      "name": "necp: cannot watch network changes",
+      "position": "bsd_net.cpp:1784",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/bsd_net",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "bsd_net",
+      "name": "socket domain %d type %d protocol %d (%s)",
+      "position": "bsd_net.cpp:1179",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/bsd_net",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "bsd_net",
+      "name": "socket option level %d name 0x%x (%s)",
+      "position": "bsd_net.cpp:1614",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/bsd_net",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "bsd_net",
+      "name": "socket option level 0xffff name 0x%x (%s)",
+      "position": "bsd_net.cpp:1578",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/bsd_net",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "bsd_proc",
+      "name": "proc_info call %d flavor %d",
+      "position": "bsd_proc.cpp:278",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/bsd_proc",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "bsd_proc",
+      "name": "proc_info pidinfo flavor %d",
+      "position": "bsd_proc.cpp:236",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/bsd_proc",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "bsd_sysctl",
+      "name": "sysctl kern.proc %d",
+      "position": "bsd_sysctl.cpp:585",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/bsd_sysctl",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "bsd_sysctl",
+      "name": "sysctl name2oid %.*s",
+      "position": "bsd_sysctl.cpp:509",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/bsd_sysctl",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "bsd_sysctl",
+      "name": "sysctl name2oid %.*s (unknown: settable)",
+      "position": "bsd_sysctl.cpp:504",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/bsd_sysctl",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "bsd_sysctl",
+      "name": "sysctl oid %d.%d (%u)",
+      "position": "bsd_sysctl.cpp:589",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/bsd_sysctl",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "bsd_sysctl",
+      "name": "sysctlbyname %.*s",
+      "position": "bsd_sysctl.cpp:624",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/bsd_sysctl",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "bsd_sysctl",
+      "name": "sysctlbyname %.*s set (kept)",
+      "position": "bsd_sysctl.cpp:619",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/bsd_sysctl",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "codesign",
+      "name": "csops op %u",
+      "position": "codesign.cpp:333",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/codesign",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "iokit",
+      "name": "AGDC pid %d type %u selector %#x (in %zu, out %zu%s) -> %#x",
+      "position": "iokit.cpp:4248",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/iokit",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "iokit",
+      "name": "GPU client %#x method %u -> %#x",
+      "position": "iokit.cpp:3943",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/iokit",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "iokit",
+      "name": "GPU event port %llu method %u -> %#x",
+      "position": "iokit.cpp:3852",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/iokit",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "iokit",
+      "name": "IOConnectMapMemory %s type %u",
+      "position": "iokit.cpp:3661",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/iokit",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "iokit",
+      "name": "IOConnectTrap %s index %llu",
+      "position": "iokit.cpp:3312",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/iokit",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "iokit",
+      "name": "IOKit match %s -> %zu",
+      "position": "iokit.cpp:3390",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/iokit",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "iokit",
+      "name": "IOKit notification %s %s -> %zu",
+      "position": "iokit.cpp:3403",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/iokit",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "iokit",
+      "name": "IOKit path %s -> %d",
+      "position": "iokit.cpp:3437",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/iokit",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "iokit",
+      "name": "IOKit routine %u on kobject %d",
+      "position": "iokit.cpp:4263",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/iokit",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "iokit",
+      "name": "IOServiceOpen %s type %u",
+      "position": "iokit.cpp:3753",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/iokit",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "iokit",
+      "name": "IOSurface async method %u: accepted",
+      "position": "iokit.cpp:3962",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/iokit",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "iokit",
+      "name": "IOSurface method %u -> %#x",
+      "position": "iokit.cpp:3970",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/iokit",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "iokit",
+      "name": "credential manager command %#x (%zu bytes) unsupported",
+      "position": "iokit.cpp:3086",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/iokit",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "iokit",
+      "name": "display pipe: associated display %llu",
+      "position": "iokit.cpp:2647",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/iokit",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "iokit",
+      "name": "display pipe: begin transaction %u",
+      "position": "iokit.cpp:2709",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/iokit",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "iokit",
+      "name": "display pipe: notification kind %u callback %#llx refcon %#llx",
+      "position": "iokit.cpp:2673",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/iokit",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "iokit",
+      "name": "display pipe: surface %u does not exist",
+      "position": "iokit.cpp:2556",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/iokit",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "iokit",
+      "name": "display pipe: txn %u dirty %#llx options %#x plane0 type %u surface %u cookie %#llx",
+      "position": "iokit.cpp:2738",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/iokit",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "iokit",
+      "name": "display pipe: wait %u (%u ms): not complete",
+      "position": "iokit.cpp:2753",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/iokit",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "iokit",
+      "name": "framebuffer: display mode %d -> %ux%u",
+      "position": "iokit.cpp:2898",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/iokit",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "iokit",
+      "name": "framebuffer: swap %u is shown before its event %llu reached %llu",
+      "position": "iokit.cpp:1589",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/iokit",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "iokit",
+      "name": "framebuffer: swap %u names surface %u, which does not exist",
+      "position": "iokit.cpp:1455",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/iokit",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "iokit",
+      "name": "framebuffer: swap %u surface %u invalid layout (%ux%u, bpe=%u, stride=%llu, planes=%u, elem=%ux%u, alloc=%llu)",
+      "position": "iokit.cpp:1470",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/iokit",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "iokit",
+      "name": "motion sensor %d: every %llu us",
+      "position": "iokit.cpp:2172",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/iokit",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "iosurface",
+      "name": "IOSurface create id %u %llux%llu fmt %#x planes %u size %#llx at %#llx",
+      "position": "iosurface.cpp:1090",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/iosurface",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "iosurface",
+      "name": "IOSurface trap %u",
+      "position": "iosurface.cpp:1302",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/iosurface",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "ipc",
+      "name": "ikernel: pid %d send id %#x to %#x: invalid dest (%s, was port %u)",
+      "position": "ipc.cpp:2799",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/ipc",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "kevent",
+      "name": "kevent change ident %llu filter %d: errno %d",
+      "position": "kevent.cpp:1948",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/kevent",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "kevent",
+      "name": "kevent filter %d ident %llu: registered, never fires",
+      "position": "kevent.cpp:978",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/kevent",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "kevent",
+      "name": "kevent: arming edge fd %d failed: errno %d",
+      "position": "kevent.cpp:1687",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/kevent",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "kevent",
+      "name": "kevent: restoring edge fd %d failed: errno %d",
+      "position": "kevent.cpp:1733",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/kevent",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "kevent",
+      "name": "kevent_id %#llx flags %#x: errno %d",
+      "position": "kevent.cpp:1925",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/kevent",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "kevent",
+      "name": "machport knote %#x: receive %#llx (cap %u got %u, stack %d, ext %#llx/%#llx)",
+      "position": "kevent.cpp:1138",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/kevent",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "kevent",
+      "name": "out of kqueues: %d workloops are all in use",
+      "position": "kevent.cpp:1395",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/kevent",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "kevent",
+      "name": "workloop %#llx stale: ident %#llx fflags %#x have %#llx want %#llx mask %#llx",
+      "position": "kevent.cpp:1453",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/kevent",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "kevent",
+      "name": "workq kevent change ident %llu filter %d: errno %d",
+      "position": "kevent.cpp:2025",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/kevent",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "kevent",
+      "name": "workq kevent change ident %llu filter %d: errno %d",
+      "position": "kevent.cpp:2044",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/kevent",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "mach",
+      "name": "mach %s (%d)",
+      "position": "mach.cpp:352",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/mach",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "mach",
+      "name": "voucher recipe: bank command %u (previous %#x, %u bytes) not understood",
+      "position": "mach.cpp:339",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/mach",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "memobj",
+      "name": "mach_vm_remap %#llx: shared remap of anonymous memory done as a copy",
+      "position": "memobj.cpp:1521",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/memobj",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "mig",
+      "name": "MIG %u %s on kobject %d",
+      "position": "mig.cpp:1417",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/mig",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "mig",
+      "name": "host_info flavor %d: zeroes",
+      "position": "mig.cpp:418",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/mig",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "mig",
+      "name": "mach_vm_copy task %llu %#llx+%#llx -> %#llx: not this task's memory",
+      "position": "mig.cpp:1218",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/mig",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "mig",
+      "name": "mach_vm_map of object %#x (not a memory entry)",
+      "position": "mig.cpp:1020",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/mig",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "mig",
+      "name": "mach_vm_region task %llu flavor %d",
+      "position": "mig.cpp:1102",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/mig",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "mig",
+      "name": "task_info flavor %d: zeroes",
+      "position": "mig.cpp:550",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/mig",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "proc",
+      "name": "kill to all processes (-1)",
+      "position": "proc.cpp:1574",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/proc",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "proc",
+      "name": "kill(self, %d): guest signal has no handler",
+      "position": "proc.cpp:1639",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/proc",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "proc",
+      "name": "posix_spawn file action %d",
+      "position": "proc.cpp:1030",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/proc",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "proc",
+      "name": "posix_spawn port action type %d",
+      "position": "proc.cpp:910",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/proc",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "signals",
+      "name": "thread_info: flavor %d count %u",
+      "position": "signals.cpp:935",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/signals",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "threads",
+      "name": "execve: other threads of the old image are not stopped",
+      "position": "threads.cpp:430",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/threads",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "threads",
+      "name": "workq_kernreturn op %#x",
+      "position": "threads.cpp:537",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/threads",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "missing",
+      "category": "trap",
+      "name": "platform call %llu",
+      "position": "trap.cpp:77",
+      "reason": "kMissing 日志点（未实现或降级路径；详见源码注释）",
+      "class": "missing/trap",
+      "regression": "待 v00.13 类登记台账补齐"
+    },
+    {
+      "kind": "tolerant",
+      "category": "bsd_fs",
+      "name": "%s",
+      "position": "bsd_fs.cpp:1630",
+      "reason": "mount/unmount/fmount/funmount pretended",
+      "class": "BSD/FS-MOUNT",
+      "regression": "scripts/test-root.sh"
+    },
+    {
+      "kind": "tolerant",
+      "category": "bsd_fs",
+      "name": "%s",
+      "position": "bsd_fs.cpp:1633",
+      "reason": "mount/unmount/fmount/funmount pretended",
+      "class": "BSD/FS-MOUNT",
+      "regression": "scripts/test-root.sh"
+    },
+    {
+      "kind": "tolerant",
+      "category": "bsd_sysctl",
+      "name": "%.*s",
+      "position": "bsd_sysctl.cpp:620",
+      "reason": "sysctlbyname 写入 kept",
+      "class": "BSD/SYSCTL",
+      "regression": "scripts/test-root.sh"
+    },
+    {
+      "kind": "tolerant",
+      "category": "iokit/accepting",
+      "name": "%s",
+      "position": "iokit.cpp:4255",
+      "reason": "accepting() 白名单 7 类：未专门处理的 selector 返回成功 + 零输出",
+      "class": "IO/ACCEPTING",
+      "regression": "scripts/test-root.sh; 工程区域/tests/l2_acceptance.py"
+    },
+    {
+      "kind": "tolerant",
+      "category": "iokit/fb_method",
+      "name": "selector %u",
+      "position": "iokit.cpp:2935",
+      "reason": "fb_method 默认 selector <= 21 返回 0",
+      "class": "IO/FB-METHOD",
+      "regression": "scripts/test-root.sh"
+    },
+    {
+      "kind": "tolerant",
+      "category": "iokit/lifs",
+      "name": "selector %u",
+      "position": "iokit.cpp:3923",
+      "reason": "LiveFS 无模块挂载：调用成功 + 零输出",
+      "class": "FS/LIFS",
+      "regression": "scripts/test-root.sh"
+    },
+    {
+      "kind": "tolerant",
+      "category": "mig/host_info",
+      "name": "flavor %d",
+      "position": "mig.cpp:419",
+      "reason": "未知 host_info flavor 零填充",
+      "class": "MACH/HOST-INFO",
+      "regression": "scripts/test-root.sh"
+    },
+    {
+      "kind": "tolerant",
+      "category": "mig/task_info",
+      "name": "flavor %d",
+      "position": "mig.cpp:551",
+      "reason": "未知 task_info flavor 零填充",
+      "class": "MACH/TASK-INFO",
+      "regression": "scripts/test-root.sh"
+    }
+  ]
+}
