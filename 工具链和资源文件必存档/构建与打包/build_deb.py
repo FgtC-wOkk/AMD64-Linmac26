@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Build the single AMD64 Linmac26 application package (version XX.XX, e.g. 00.11).
+"""Build the single AMD64 Linmac26 application package (version XX.XX, e.g. 00.12).
 
 Delivery layout (the user's own fixed folders — never create other folders here):
   产物作品储存与交付/
@@ -27,7 +27,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = "00.11"
+VERSION = "00.12"
 ARCH = "amd64"
 PKG_NAME = "amd64-linmac26"
 APP_BIN = "amd64-linmac26"
@@ -192,9 +192,9 @@ METAINFO = f"""<?xml version="1.0" encoding="UTF-8"?>
   <provides><binary>{APP_BIN}</binary></provides>
   <categories><category>System</category><category>Utility</category></categories>
   <releases>
-    <release version="{VERSION}" date="2027-01-01">
+    <release version="{VERSION}" date="2027-01-02">
       <description>
-        <p>v{VERSION}: the host interface now uses Qt official PySide6 with Qt Widgets and the Fusion style: one fixed QPalette, one global QSS stylesheet, layout-manager pages and SVG icons compiled into a Qt resource, so the interface looks the same on every Linux distribution. Adds the unified six-step setup guide, nine-page settings dialog with sidebar search, home/screen pages, pointer/keyboard/wheel/touch injection, shared clipboard and folder, drag-and-drop files into the guest, online and local macOS 26 package handling with verified preparation progress, guest language switching and GPU bundle provisioning. The DEB depends on python3-pyside6.qtcore/qtgui/qtwidgets, qt6-svg-plugins and qt6-wayland. Keeps the v00.10 kernel and session fixes (About This Mac, live wallpaper previews, Safari H.264 video and downloads).</p>
+        <p>v{VERSION}: engineering baseline release (no kernel behaviour change). Renamed from iLinuxAMD to AMD64 Linmac26 (new package, command, Python module and data/config directories; old folders migrate on first start; old package replaced via Conflicts/Replaces). fwprep merges the nine root classification tables into intelRootSpec with construction-time mutual-exclusion checks and settles the mobileassetd conflict; -fix validates and repairs the Intel registry identity at every startup. The kernel counts the simulation boundary (kMissing and tolerant hits by category and name) into a JSON summary shown as Top-8 on the support page, backed by a mechanically exported ledger. Adds the L2 no-firmware acceptance layer (host CLI, standard.conf, panel records, startup arguments, negative controls), pure-Python host unit tests in CI, and the documented test tiers.</p>
       </description>
     </release>
     <release version="00.10" date="2026-12-31">
@@ -428,8 +428,11 @@ def build_package() -> Path:
                  "    Safari H.264 video and downloads).\n"
                  "  * Renamed from iLinuxAMD to AMD64 Linmac26: new package, command, module\n"
                  "    and data/config directories; old folders migrate on first start.\n"
-                 "  * Version 00.11.\n\n"
-                 " -- AMD64 Linmac26 <amd64-linmac26@localhost>  Fri, 01 Jan 2027 20:30:00 +0800\n")
+                 "  * Engineering baseline: intelRootSpec, registry check in -fix, C2 simulation-boundary\n"
+                 "    census with JSON summary and support-page Top-8, L2 no-firmware acceptance,\n"
+                 "    pure-Python host unit tests in CI.\n"
+                 "  * Version 00.12.\n\n"
+                 " -- AMD64 Linmac26 <amd64-linmac26@localhost>  Sat, 02 Jan 2027 01:30:00 +0800\n")
     (doc_dir / "changelog.Debian.gz").parent.mkdir(parents=True, exist_ok=True)
     (doc_dir / "changelog.Debian.gz").write_bytes(gzip.compress(changelog.encode("utf-8")))
 
@@ -477,53 +480,39 @@ Description: iDroid-style macOS 26 desktop in an ordinary Linux window
 
 RELEASE_NOTES = f"""# AMD64 Linmac26 v{VERSION} 发行说明
 
-## 这一版的变化（v00.10 → v00.11）
+## 这一版的变化（v00.11 → v00.12）
 
-- **宿主界面统一为 Qt 官方 PySide6（Qt Widgets + Fusion）**：
-  - 整套外观由应用自己掌控：一份固定 `QPalette` + 一份全局 QSS，控件由 Qt 的 Fusion 风格绘制，
-    不跟随桌面环境主题，各 Linux 发行版呈现同一套界面；深/浅主题可在“设置 → 显示与图形”切换。
-  - 页面全部由布局管理器（`QVBoxLayout` / `QHBoxLayout` / `QGridLayout` / `QStackedWidget`）排版；
-    27 个线稿 SVG 图标编译进 Qt 资源（`resources.qrc → resources.rcc`）随程序走，运行时按主题文字色着色。
-  - 模块化源码在 `工程区域/engine/apfelkern/amd64_linmac26_py/`：入口与命令行、主窗口、面板链路、
-    引擎进程、首次向导、设置对话框、固件、系统组件、剪贴板共享、网络诊断、版本身份、主题与图标。
-  - 命令行与诊断契约保持兼容：`--edition-info`、`--network-check`、`--no-start`、`--guide-step`、
-    `--open-settings`、`--settings-page`、`--grab`、`--grab-delay`、`--shot`、`--quit-after`、
-    `--root`、`--panel`、`--port`、`--kernel`、`--libexec`、`--stub-demo`。
-- **功能与 C++ 宿主对齐并补齐**：
-  - 首次向导 6 步（欢迎 → 设备检查 → 图形 → 后台运行 → macOS 26 固件 → 首次启动）；固件页支持
-    导入本地 `InstallAssistant.pkg`（大小 + SHA-256 校验并复制到数据目录）、从 Apple 下载
-    （`scripts/fetch_pkg.py` 多连接 Range 续传 + 校验）、`fwprep intel -root … -session …` 分阶段
-    进度显示、GPU bundle 同步（写入 `user.com.apple.rootless` xattr）。
-  - 设置对话框 9 页 + 侧栏搜索：设备、显示与图形、导航与输入、应用与文件、存储与数据、语言、
-    硬件与权限、反馈与诊断、关于与更新；存储页可查看路径与占用并清理系统包/已准备系统/临时文件。
-  - 面板链路与输入：`IDFB` 帧、`IDPW` 电源、`IDTR` 触摸、`IDPR` 指针、`IDKY` 键盘、`IDCR` 滚轮；
-    指针/键盘/滚轮/触摸注入，焦点离开时释放按键。
-  - 共享剪贴板（访客 `Library/Caches/Apfelkern/to-guest|to-host`）、共享文件夹
-    （`--share <dir> /Users/darwin/Desktop/Shared`）、拖文件进画面（`.dmg/.xip` 调 `fwprep app`
-    安装，其余文件复制到访客桌面并自动避让重名）。
-  - 访客语言写入 `GlobalPreferences.plist`；App cryptex / Applications 模板补全与
-    `fwprep intel -fix/-dock/-launchd`。
-- **打包与依赖**：`amd64_linmac26_py` 安装到 `/usr/lib/amd64-linmac26/amd64_linmac26_py`，`/usr/bin/amd64-linmac26`
-  改为启动脚本；DEB 依赖系统的 Qt 6 运行库（`python3-pyside6.qtcore`、`python3-pyside6.qtgui`、
-  `python3-pyside6.qtwidgets`、`qt6-svg-plugins`、`qt6-wayland`），不重复分发 Qt，包体积保持约 20 MB 以内。
-  一键构建不再需要编译 C++ 宿主（保留为默认关闭的参考目标）。
-- **保持** v00.10 的全部内核/会话修复与渲染能力：苹果菜单“关于本机”、壁纸设置动态壁纸预览缩略图、
-  Safari H.264 视频与下载、真实 GPU 加速与 Liquid Glass、显示模式实时切换、单一软件包交付结构。
+v00.12 是「基线与观测 + 无固件验证」的地基版：不改内核行为、不翻转任何宽容默认，只把后续版本要依赖的契约、观测与验收补齐。
+
+- **应用更名 AMD64 Linmac26（含安装包迁移，Issue #23 / PR #24）**：
+  - 显示名、包名、命令、安装目录、Python 模块目录与数据/配置目录统一迁移：`amd64-linmac26`、`/usr/bin/amd64-linmac26`、`/usr/lib/amd64-linmac26/`、`amd64_linmac26_py`、`~/.local/share/amd64-linmac26/`、`~/.config/amd64-linmac26/`。
+  - DEB 声明 `Conflicts/Replaces: ilinuxamd`，postinst 清理旧路径残留；首次启动自动把旧 `~/.local/share/ilinuxamd` 与 `~/.config/ilinuxamd` 改名迁移（不覆盖已存在的新目录）。
+- **C1 根状态契约基线（Issue #5-a / PR #25）**：
+  - 新增 `intelRootSpec`：把 9 张启动项分类表合并成按 label 的单一规则表，构造期互斥校验；`mobileassetd` 的 disable/keep 冲突定案为 keep；`pruneMacLaunchd`、`keepIntelJobs` 等改查 spec。
+  - `fwprep intel -fix` 内校验并补齐 Intel registry 身份属性（`IOPlatformUUID` 等），旧根下次启动即获得；新增 `工程区域/tests/check_intel_root.py` 只读检查脚本。
+- **C2 仿真边界账本与观测（Issue #6-a / PR #28）**：
+  - 内核新增跨进程共享计数表：自动统计 88 个 `ILOG(kMissing)` 点与 8 个宽容候选点（按类别 + 名字去重），退出与周期性写一行 `ikernel-census: {...}` JSON；`g_log_mask=0` 时照常计数。
+  - 机械导出账本 `工程区域/docs/sim-ledger.json`（96 条：88 missing + 8 tolerant，含位置/理由/归属类/回归用例）；宿主“反馈与诊断”页新增“仿真边界（C2 账本 Top-8）”卡片。
+- **L2 无固件验收层（Issue #20 / PR #27）**：
+  - 新增固定脚本 `工程区域/tests/l2_acceptance.py`（20 条检查 + 负向对照，`--corrupt panel-magic|conf-key` 应非零退出）：宿主 CLI（`--edition-info`、`--network-check`、离屏 `--grab`）、`standard.conf` 往返、面板记录字段级解码、`ikernel`/`gpu-host` 启动参数拼装。
+- **宿主纯 Python 单测接入 CI 与文档同步（Issue #21 / PR #26）**：
+  - 新增 `工程区域/tests/test_host_py.py`（覆盖 `edition.py`、`config.py`、`census.py`），CI 的 hygiene job 新增单测步骤；`CONTRIBUTING.md` 补齐 6 处版本载体与四层测试分层。
+- **保持** v00.11 的 PySide6（Qt Widgets + Fusion）界面与 v00.10 的内核/会话修复（关于本机、壁纸预览、Safari H.264、GPU 加速、显示模式切换）；启动链 `fwprep` 调用次数仍为 3 次，门禁脚本未改。
 
 ## 安装与使用
 
-1. 双击 `软件包/amd64-linmac26_{VERSION}_amd64.deb`，在系统软件安装器中点“安装”（旧版会正常升级）。
+1. 双击 `软件包/amd64-linmac26_{VERSION}_amd64.deb`，在系统软件安装器中点“安装”（从旧版 iLinuxAMD 升级时会自动替换旧包）。
 2. 打开应用菜单里的 **AMD64 Linmac26**，在固件页导入 `系统包/InstallAssistant.pkg` 或“从 Apple 下载”，然后“开始准备 macOS 26”→“启动 macOS”。
+3. 从旧版升级：首次启动自动迁移数据与配置目录，无需重新导入 18.4 GB 系统包或重新解包系统。
 
 ## 限制与说明
 
 - 首次准备需要约 28 GB 可用空间（系统包约 18.4 GB + 解包后系统约 27 GB）。
 - 需要 x86_64（AVX2、syscall user dispatch）与 Vulkan 驱动（无 Vulkan 设备自动退回软件显示）；
   宿主界面需要发行版提供 Qt 6 的 PySide6 运行库（Debian 12/13、Ubuntu 24.04+ 可直接安装）。
-- 窗口拖动帧率在 120 Hz 下实测约 82–87 fps（p50 8.7–10.3 ms），60 Hz 下约 60 fps（受刷新周期限制）；
-  尚未稳定达到 80–120 fps 的全程无长帧，偶发长帧（44–363 ms）仍待优化。
-- 暂未接入声音、Spotlight 与摄像头；动态/航拍壁纸不可用（其导出守护进程已禁用，设置页动态壁纸缩略图预览已恢复）；静态壁纸与玻璃效果正常；macOS 内默认密码 `darwin`（若改过请用新密码）。macOS 系统包仅限本机私有使用。
-- 测试中 B 站首页主体/横幅正常但部分推荐卡片停留在骨架占位，尚未定位；`OpenGL` 辅助服务 CVMServer 启动时仍会 signal 11 退出一次（不影响 Safari 视频/页面与下载测试）。
+- 已知限制与 v00.11 相同：暂未接入声音、Spotlight 与摄像头；动态/航拍壁纸不可用（静态壁纸与玻璃效果正常）；macOS 内默认密码 `darwin`。B 站部分推荐卡片骨架占位、CVMServer 启动 signal 11 一次仍在定位。
+- 本版未包含：历史探针源码化入库（#9-a，`il-vttest`/`il-iottest` 原始源码不在仓库，重建时 HEIC 像素读取路径待查清）、宽容带翻转为显式失败（#6-b）、C1 完整 reconcile 与 3→1 调用合并（#5-b），按路线留待后续版本。
+- 卡片/诊断的 `kMissing` 账本中 88 条 missing 的理由/归属类/回归用例目前为机械导出默认值，v00.13 类登记台账落地后补齐。
 """
 
 def main() -> int:

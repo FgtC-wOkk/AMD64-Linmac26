@@ -6,7 +6,7 @@
 提供。
 
 - 产品名：**AMD64 Linmac26**（包名 `amd64-linmac26`，桌面/AppStream ID `org.amd64linmac26.App`）
-- 当前版本：**v00.11**（见 `工程区域/docs/版本路线与已知限制.md`）
+- 当前版本：**v00.12**（见 `工程区域/docs/版本路线与已知限制.md`）
 - 当前阶段：**第二阶段：开源合规与持续更新**（2027-01-01 起，见 `工程区域/docs/第二阶段规划.md` 与 `工程区域/docs/开发历程.md`）
 - 交付形态：单一应用 DEB（约 20 MB）+ 独立的 macOS 系统包文件 `InstallAssistant.pkg`（约 18.4 GB）
 - 许可证：GPL-3.0-or-later（详见 [LICENSE](LICENSE) 与 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)）
@@ -29,7 +29,7 @@
 - **Safari**：可从 Dock 或 `/Applications/Safari.app` 启动并渲染包含 JavaScript 的网页。
 - **用户与群组**：修改显示名与登录密码（ACM 上下文数据协议）。
 
-已知限制（截至 v00.11）：暂未接入声音输出、Spotlight 搜索与摄像头；动态/航拍壁纸不可用
+已知限制（截至 v00.12）：暂未接入声音输出、Spotlight 搜索与摄像头；动态/航拍壁纸不可用
 （其导出守护进程已禁用）；窗口拖动帧率受显示刷新率限制（120 Hz 刷新下 1600×1000 实测约
 84–87 fps、1920×1200 约 82 fps；60 Hz 刷新下约 60 fps），偶发长帧尚未完全消除；macOS 内默认账户
 `darwin`，钥匙串/管理员密码 `darwin`。详见
@@ -63,7 +63,7 @@ AMD64 Linmac26 宿主（PySide6 / Qt Widgets + Fusion，工程区域/engine/apfe
 
 ### 使用交付包
 
-1. 双击 `产物作品储存与交付/软件包/amd64-linmac26_00.11_amd64.deb`，在系统软件安装器中安装或升级。
+1. 双击 `产物作品储存与交付/软件包/amd64-linmac26_00.12_amd64.deb`，在系统软件安装器中安装或升级。
 2. 从应用菜单打开 **AMD64 Linmac26**，在向导的“macOS 26 固件”页导入
    `产物作品储存与交付/系统包/InstallAssistant.pkg`（或选择“从 Apple 下载”）。
 3. 点“开始准备 macOS 26”，完成后点“下一步 → 启动 macOS”。

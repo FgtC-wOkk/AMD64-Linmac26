@@ -1,0 +1,54 @@
+AMD64 Linmac26 v00.12（软件包，包名 amd64-linmac26，应用名 AMD64 Linmac26）
+===============================================
+
+一、交付物（就两样东西，分开放在两个文件夹里）
+  1. 软件包/amd64-linmac26_00.12_amd64.deb —— 应用主程序（约 20 MB，包名 amd64-linmac26）。
+     双击它，系统的软件安装器会打开，点“安装”即可（安装/升级/卸载都由系统管理）。
+  2. 系统包/InstallAssistant.pkg —— macOS 26.7.3（25G342）系统包文件（约 18.4 GB）。
+     它与主程序 DEB 分开存放，不塞进 DEB，也不切分片 DEB。
+
+二、第一次打开怎么用系统包
+  1. 在应用菜单打开 AMD64 Linmac26，跟随向导到“macOS 26 固件”页。
+  2. 两种获取方式任选：
+     - 导入系统包文件…（推荐，离线可用）：点它会打开系统的文件选择窗口，
+       在“系统包”文件夹里选中 InstallAssistant.pkg（文件放在任何位置都可以）。
+       应用会核对大小与 SHA-256，然后复制一份到自己的数据目录：
+         ~/.local/share/amd64-linmac26/firmware/InstallAssistant.pkg
+     - 从 Apple 下载：在线下载系统包（支持暂停、继续、断点续传与连接数设置）。
+  3. 就绪后点“开始准备 macOS 26”，等待解包完成，再点“下一步 → 启动 macOS”。
+
+三、数据放在哪、怎么管理（清晰明了）
+  - 系统包：~/.local/share/amd64-linmac26/firmware/InstallAssistant.pkg
+  - 解包后的系统：~/.local/share/amd64-linmac26/system/root
+  - 配置：~/.config/amd64-linmac26/standard.conf
+  - 日志：~/.local/share/amd64-linmac26/logs/
+  - 从旧版（iLinuxAMD）升级：首次启动会把原 ~/.local/share/ilinuxamd 与
+    ~/.config/ilinuxamd 自动迁移到新目录（系统包与已解包系统一并移动，不重复占用空间）。
+  - 打开设置（Ctrl+Alt+,）→“存储与数据”：可以直接看到每一项的准确路径和占用大小，
+    一键打开目录、删除系统包（释放约 18.4 GB）、删除已准备系统（释放约 27 GB）、
+    清理未完成的安装临时文件。卸载应用不会自动删除你的个人数据，可先在此清理。
+
+四、其他功能与限制
+  - 界面：Qt Widgets + Fusion（Qt 官方 PySide6），固定配色 + 一份全局样式表 + 布局管理器，
+    SVG 图标编译进 Qt 资源随程序走；深浅主题可在 设置 → 显示与图形 中切换，各 Linux 发行版
+    呈现同一套界面。界面所用 Qt 6 运行库来自系统包（python3-pyside6.qtcore/qtgui/qtwidgets、
+    qt6-svg-plugins、qt6-wayland），DEB 不重复分发 Qt。
+  - 真实 GPU 加速与 Liquid Glass：默认开启（需要 Vulkan 驱动，包依赖 mesa-vulkan-drivers），
+    可在 设置 → 显示与图形 中关闭（退回软件绘制）。
+  - 显示：支持在宿主设置中填写起始分辨率/刷新率，也支持在访客“系统设置 → 显示器”中切换显示模式（已实测 1440×900 ↔ 1280×800 实时切换）。
+  - 帧率：120 Hz 下面板时钟按刷新率驱动 WindowServer，快速操作/指针移动约 100 帧/秒；拖动窗口实测约 82–87 帧/秒（p50 8.7–10.3 ms），60 Hz 下约 60 帧/秒（受刷新周期限制）。
+  - 桌面：Dock 默认包含启动台（Apps）与 Safari 图标；访客输入只有一个宿主指针（不叠加系统鼠标）。
+  - 共享剪贴板、共享文件夹、拖文件进窗口、拖入 .dmg/.xip 安装应用。
+  - macOS 内账户为 darwin；钥匙串/管理员授权密码是 darwin（若手工改过请用新密码）。
+  - 暂未接入声音播放、Spotlight 与摄像头；动态/航拍壁纸不可用（其导出守护进程已禁用，不再有崩溃弹窗；静态壁纸与玻璃效果正常）。
+  - “用户与群组”里的改名和改密码已可用：管理员授权弹窗输入密码即可通过，ACM 上下文数据
+    按客户端库的协议存取（详见 工程区域/docs/版本路线与已知限制.md）。
+  - Safari：从 Dock 或 /Applications/Safari.app 可正常启动并渲染网页（含 WebContent 与 JavaScript）；H.264 视频可正常解码播放，页面不再因 GPU 进程崩溃显示“重复出现问题”，下载文件保存到 ~/Downloads。
+  - 左上角苹果菜单“关于本机”：点击后弹出 macOS 关于本机窗口（处理器/内存/启动磁盘/序列号/“更多信息…”）。
+  - 壁纸：系统设置 → 壁纸 中“动态壁纸”一行的缩略图正常显示彩色预览（红杉/太浩湖/Macintosh/索诺马）；动态/航拍壁纸本身仍不可用（导出守护进程已禁用）。
+
+五、开源与许可
+  - 本项目以 GPL-3.0-or-later 发布（部分文件为 MIT，见源文件 SPDX 头）；第三方组件许可见
+    /usr/share/doc/amd64-linmac26/third-party/ 与仓库 THIRD_PARTY_NOTICES.md。
+  - 源码与开发指南：仓库根 README.md、CONTRIBUTING.md 与 工程区域/docs/架构说明.md。
+  - 本项目不包含、不分发 Apple 固件或系统镜像；macOS 相关名称与商标归 Apple Inc. 所有。

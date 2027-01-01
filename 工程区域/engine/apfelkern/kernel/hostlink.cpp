@@ -462,6 +462,7 @@ void* serve_client(void* arg) {
     hdr[3] = seen;
     const uint64_t send_start = now_us();
     if (!write_all(fd, hdr, sizeof hdr) || !write_all(fd, out.data(), out.size())) break;
+    census::maybe_periodic();
     if (log_on(Log::kFrames)) {
       static uint64_t since = 0, frames = 0, wait = 0, work = 0, send = 0;
       const uint64_t t = now_us();

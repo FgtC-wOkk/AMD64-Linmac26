@@ -1,5 +1,5 @@
 {
-  "version": "00.11",
+  "version": "00.12",
   "passed": 21,
   "total": 21,
   "results": [
@@ -11,7 +11,7 @@
     {
       "name": "软件包/ 内精确只有一个当前主程序 DEB（无子目录、无旧版本残留）",
       "ok": true,
-      "detail": "['ilinuxamd_00.11_amd64.deb']"
+      "detail": "['amd64-linmac26_00.12_amd64.deb']"
     },
     {
       "name": "系统包/ 内精确只有 InstallAssistant.pkg（无子目录、无旧版本残留）",
@@ -24,17 +24,17 @@
       "detail": "all hygiene checks passed"
     },
     {
-      "name": "包名/版本/架构正确（ilinuxamd 00.11 amd64）",
+      "name": "包名/版本/架构正确（amd64-linmac26 00.12 amd64）",
       "ok": true,
       "detail": ""
     },
     {
       "name": "主程序为小 DEB（<50MB，不含固件）",
       "ok": true,
-      "detail": "20897340 bytes"
+      "detail": "20942656 bytes"
     },
     {
-      "name": "依赖含 mesa-vulkan-drivers，不依赖固件分包，无冲突声明",
+      "name": "依赖含 mesa-vulkan-drivers、不依赖固件分包，声明替换旧包 ilinuxamd（Conflicts/Replaces）",
       "ok": true,
       "detail": ""
     },
@@ -44,7 +44,7 @@
       "detail": ""
     },
     {
-      "name": "PySide6 界面包随包（ilinuxamd_py/、图标资源、下载脚本）",
+      "name": "PySide6 界面包随包（amd64_linmac26_py/、图标资源、下载脚本）",
       "ok": true,
       "detail": ""
     },
@@ -64,9 +64,9 @@
       "detail": "libc6 (>= 2.34), libgcc-s1 (>= 3.0), libstdc++6 (>= 9), python3 (>= 3.10), python3-pyside6.qtcore (>= 6.4), python3-pyside6.qtgui (>= 6.4), "
     },
     {
-      "name": "--edition-info 标识为单一 iLinuxAMD 且版本 00.11",
+      "name": "--edition-info 标识为单一 AMD64 Linmac26 且版本 00.12",
       "ok": true,
-      "detail": "iLinuxAMD v00.11"
+      "detail": "AMD64 Linmac26 v00.12"
     },
     {
       "name": "网络诊断命令可用（接口 / DNS / HTTPS 分项报告）",
@@ -76,7 +76,7 @@
     {
       "name": "从交付 DEB 启动 Qt Widgets 界面并截图正常（固件页与存储管理页）",
       "ok": true,
-      "detail": "firmware=73292, storage=97899"
+      "detail": "firmware=75746, storage=101573"
     },
     {
       "name": "独立系统包在 系统包/InstallAssistant.pkg，大小与 SHA-256 正确",
@@ -96,12 +96,12 @@
     {
       "name": "从交付 DEB 启动后 ikernel 与 gpu-host 在运行",
       "ok": true,
-      "detail": "ikernel=165, gpu-host=1"
+      "detail": "ikernel=170, gpu-host=1"
     },
     {
       "name": "到点正常退出（rc=0）且实屏抓图为真实桌面",
       "ok": true,
-      "detail": "rc=0, size=1054142"
+      "detail": "rc=0, size=1053929"
     },
     {
       "name": "关闭后无残留 ikernel / gpu-host 进程",
