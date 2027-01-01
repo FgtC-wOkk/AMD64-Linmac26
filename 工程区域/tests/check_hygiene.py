@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Repository hygiene and open-source compliance checks for iLinuxAMD.
+"""Repository hygiene and open-source compliance checks for AMD64 Linmac26.
 
 Checks:
   * required top-level and engineering documents exist, and LICENSE holds GPL-3.0;
@@ -88,7 +88,7 @@ def main() -> int:
 
     # 2. Version consistency and release documents
     v_ed = version_of(APF / "ilinuxamd" / "Edition.h", r'ILINUXAMD_VERSION\s+"([^"]+)"')
-    v_py = version_of(APF / "ilinuxamd_py" / "edition.py", r'^VERSION\s*=\s*"([^"]+)"')
+    v_py = version_of(APF / "amd64_linmac26_py" / "edition.py", r'^VERSION\s*=\s*"([^"]+)"')
     v_deb = version_of(ROOT / "工具链和资源文件必存档" / "构建与打包" / "build_deb.py",
                        r'^VERSION\s*=\s*"([^"]+)"')
     v_ver = version_of(PROJECT / "tests" / "verify_release.py",

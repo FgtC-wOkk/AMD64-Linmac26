@@ -1,10 +1,10 @@
-# iLinuxAMD — 工程规范与协作守则
+# AMD64 Linmac26 — 工程规范与协作守则
 
 > 面向任何参与本项目的编码智能体（主代理、子代理/专家、脚本）。本文件只在当前项目内生效，不修改宿主机全局 AI 配置。
 
 ## 1. 目标（唯一准绳，不可漂移）
 
-- 产品名：**iLinuxAMD**（产品发型命名：源自 Linux penguin 抱苹果的图标概念）。交付形态：**DEB 包**。
+- 产品名：**AMD64 Linmac26**（2027-01 由 iLinuxAMD 更名；图标沿用 Linux penguin 抱苹果的概念）。交付形态：**DEB 包**。
 - 核心体验：在 **GNOME 51** 上以**普通窗口**运行；图形化用户的全流程体验**尽可能一模一样地复刻 iDroid ON ArmAndroid**，**只实现 macOS 26**（不做 iOS / iPadOS / watchOS / tvOS / HomeView）。
 - 引擎路线：**真实运行 x86_64 macOS 26 用户态**（Apfelkern 的 `ikernel` + `fwprep` + `apfelkern-session` + PySide6 显示链路），不是网页模拟桌面。iDroid/Apfelkern 原始资产在 `源代码资产/` 下，**只读不改**。
 - 版本号规则：`XX.XX`（显示为 `vXX.XX`，DEB Version 用 `00.01`）。**整数位**：大变化性质的升级（大功能、架构升级）；**小数位**：修复、优化、微调等不明显可见的升级。初始发行 `v00.01`，目标 `v01.00` 对齐 **iDroid 13 / macOS 27** 的成熟度、稳定性与产品级功能完整度（底线为产品级可微粗糙）。
@@ -22,9 +22,9 @@
 
 ## 3. 单一软件包 + 独立系统包与交付目录纪律（硬约束，第 2 阶段）
 
-- **只交付一个应用软件包**：包名 `ilinuxamd`，显示名 `iLinuxAMD`（不交付 `ilinuxamd-full` / `iLinuxAMD Full` 第二个应用包，不切 5 个固件分片 DEB）。
-- **产物包格式为（AMD）DEB + 系统包**：主程序 DEB（约 20 MB，包名 `ilinuxamd`）与 macOS 系统包文件 `InstallAssistant.pkg`（约 18.4 GB）分开交付。原因：单个 `.deb` 的 `ar` 成员上限约 9.31 GiB 装不下 18.4 GB 系统包；分开后系统包管理器只管小应用，系统包作为用户数据由应用管理。
-- 路径固定：可执行 `/usr/bin/ilinuxamd`；私有目录 `/usr/lib/ilinuxamd/`（`libexec`、`gpu`）；桌面入口 / AppStream ID / 图标 `org.ilinuxamd.App`（图标 `ilinuxamd`）；配置 `~/.config/ilinuxamd/`（`standard.conf`）；数据 `~/.local/share/ilinuxamd/`（导入后系统包在 `firmware/InstallAssistant.pkg`，解包系统在 `system/root`）；默认面板端口 `27042`（自动避让）。
+- **只交付一个应用软件包**：包名 `amd64-linmac26`，显示名 `AMD64 Linmac26`（不交付 `amd64-linmac26-full` / `AMD64 Linmac26 Full` 第二个应用包，不切 5 个固件分片 DEB）。
+- **产物包格式为（AMD）DEB + 系统包**：主程序 DEB（约 20 MB，包名 `amd64-linmac26`）与 macOS 系统包文件 `InstallAssistant.pkg`（约 18.4 GB）分开交付。原因：单个 `.deb` 的 `ar` 成员上限约 9.31 GiB 装不下 18.4 GB 系统包；分开后系统包管理器只管小应用，系统包作为用户数据由应用管理。
+- 路径固定：可执行 `/usr/bin/amd64-linmac26`；私有目录 `/usr/lib/amd64-linmac26/`（`libexec`、`gpu`）；桌面入口 / AppStream ID / 图标 `org.amd64linmac26.App`（图标 `amd64-linmac26`）；配置 `~/.config/amd64-linmac26/`（`standard.conf`）；数据 `~/.local/share/amd64-linmac26/`（导入后系统包在 `firmware/InstallAssistant.pkg`，解包系统在 `system/root`）；默认面板端口 `27042`（自动避让）。
 - 固件获取流程：首次设置向导“macOS 26 固件”页提供“从 Apple 下载”与“导入系统包文件…”两种选项。导入调起系统文件选择器（xdg-desktop-portal），文件位置任意；核对大小与 SHA-256 后复制到应用数据目录，再解包准备。存储位置在“设置 → 存储与数据”清晰可查可管。
 - **依赖下限纪律（通用性）**：禁止用构建机版本钉死运行库依赖。`dpkg-shlibdeps` 默认按构建机
   的库版本输出（如在 Debian forky 上得到 `libc6 (>= 2.43)`），会把较老的 Debian/Ubuntu 全部挡在
@@ -32,17 +32,17 @@
   （`libqt6core6t64` | `libqt6core6`）同时给出候选；宿主代码不得使用高于声明下限的 API
   （如 `QStyleHints::colorScheme()` 需按 Qt 版本条件编译）。兼容范围见 `工程区域/docs/兼容性矩阵.md`。
 - **交付目录纪律（用户亲自定的固定结构，脚本不得改动）**：`产物作品储存与交付/` 下固定只有：
-  - `软件包/`：只放当前交付的主程序 DEB `ilinuxamd_<版本>_amd64.deb`（不放其它 DEB、不放说明文档）；
+  - `软件包/`：只放当前交付的主程序 DEB `amd64-linmac26_<版本>_amd64.deb`（不放其它 DEB、不放说明文档）；
   - `系统包/`：只放当前交付的系统包文件 `InstallAssistant.pkg`；
   - `SHA256SUMS`：只记录上述当前交付文件的 SHA-256。
-  - 脚本**严禁**在交付目录新建 `标准版`、`自带macOS系统包版`、`vXX 包` 等目录或子目录；说明与发行说明写到 `工程区域/docs/` 与包内 `/usr/share/doc/ilinuxamd/README.txt`。`软件包/` 与 `系统包/` 内只允许当前交付文件：不得残留任何过期版本的目录或文件；需要保留旧版本时由用户自行归档到交付目录之外。
+  - 脚本**严禁**在交付目录新建 `标准版`、`自带macOS系统包版`、`vXX 包` 等目录或子目录；说明与发行说明写到 `工程区域/docs/` 与包内 `/usr/share/doc/amd64-linmac26/README.txt`。`软件包/` 与 `系统包/` 内只允许当前交付文件：不得残留任何过期版本的目录或文件；需要保留旧版本时由用户自行归档到交付目录之外。
 
 ## 4. 专家（子代理）分工与文件边界
 
 原则：**专家只在边界明确的独立任务上使用，主代理统一把关路线与集成**；绝不两个代理同时改同一文件，绝不擅自改产品路线。派发任务时必须给出“负责文件清单、禁止触碰文件、验收命令、完成后汇报证据”。
 
 1. **引擎与固件构建专家**：负责 `工程区域/engine/apfelkern/kernel/`、`guest/`、`scripts/build-*.sh` 与引擎构建排障。禁止改宿主 UI 代码。验收：`p0probe` 通过、`ikernel`/`fwprep`/`apfelkern-session` 产出、固件 `fwprep intel` 解包成功。
-2. **宿主与体验复刻专家**：负责 `工程区域/engine/apfelkern/ilinuxamd_py/` 下的 PySide6 界面（向导、宿主设置、iDroid 文案与交互；旧 C++ 宿主 `ilinuxamd/`、`shell/` 为默认不构建的参考实现）。禁止改 `kernel/` 与打包脚本。验收：界面流程走通、`verify_release.py` 通过、图标/菜单符合 iDroid 结构。
+2. **宿主与体验复刻专家**：负责 `工程区域/engine/apfelkern/amd64_linmac26_py/` 下的 PySide6 界面（向导、宿主设置、iDroid 文案与交互；旧 C++ 宿主 `ilinuxamd/`、`shell/` 为默认不构建的参考实现）。禁止改 `kernel/` 与打包脚本。验收：界面流程走通、`verify_release.py` 通过、图标/菜单符合 iDroid 结构。
 3. **打包与发行专家**：负责 `工程区域/packaging/` 与 `工具链和资源文件必存档/构建与打包/` 下的打包脚本、`debian/` 模板、`Depends` 生成、两版并存与分片逻辑。禁止改 C++ 源码。验收：`dpkg-deb` 构建通过、`lintian`（无可用时说明）、`desktop-file-validate`、`appstreamcli validate`、隔离/并存静态校验通过。
 4. **验收与测试专家（只读为主）**：负责 `工程区域/tests/` 下的测试脚本与验收报告。测试期不改产品源码（只报告缺陷与复现步骤）。验收：覆盖向导全流程、开关机/重启、设置项、两版同时运行不冲突、数据持久化与卸载清理检查。
 
@@ -71,7 +71,7 @@
 - **截图与数据**：只使用实际运行产生的产物；报告中标注命令与时间点。
 - **记忆（持久记忆）**：只保存无法由仓库文件推导的客观长期决策；不保存进度、情绪、推测、对他人的评价与临时任务状态。仓库文件已记录的内容不再重复存入记忆。
 - **临时产物**：一次性转储、调试日志、临时脚本不留在工程目录；结论写入文档后删除原始产物。测试临时目录使用 `.il-verify-*` / `.il-live-*` 前缀并在结束时清除。
-- **交付目录**：只包含当前交付文件（`软件包/ilinuxamd_<版本>_amd64.deb`、`系统包/InstallAssistant.pkg`）与 `SHA256SUMS`；验收脚本按精确文件集合检查，多一个文件或多一层目录都算失败。
+- **交付目录**：只包含当前交付文件（`软件包/amd64-linmac26_<版本>_amd64.deb`、`系统包/InstallAssistant.pkg`）与 `SHA256SUMS`；验收脚本按精确文件集合检查，多一个文件或多一层目录都算失败。
 
 ## 8. 修复判类（根因收口）
 

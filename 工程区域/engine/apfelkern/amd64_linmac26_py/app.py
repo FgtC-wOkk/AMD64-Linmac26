@@ -20,8 +20,8 @@ SETTINGS_PAGES = ["device", "display", "controls", "apps", "storage", "language"
 
 def _parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
-        prog="ilinuxamd", allow_abbrev=False,
-        description="iLinuxAMD: iDroid-style launcher and host settings for macOS 26 on Linux.")
+        prog="amd64-linmac26", allow_abbrev=False,
+        description="AMD64 Linmac26: iDroid-style launcher and host settings for macOS 26 on Linux.")
     p.add_argument("--libexec", metavar="DIR", help="Folder of ikernel, fwprep, apfelkern-session, ikernel-stub.")
     p.add_argument("--kernel", metavar="PATH", help="Override kernel binary (e.g. ikernel-stub for testing).")
     p.add_argument("--root", metavar="DIR", help="Override guest root directory for this run.")
@@ -77,8 +77,9 @@ def _split_shot(spec: str) -> tuple[str, int]:
 
 def main(argv: list[str] | None = None) -> int:
     opts = _parser().parse_args(argv)
+    edition.migrate_legacy_dirs()
     if opts.libexec:
-        os.environ["ILINUXAMD_LIBEXEC"] = opts.libexec
+        os.environ["AMD64_LINMAC26_LIBEXEC"] = opts.libexec
     if opts.edition_info:
         print(_edition_info())
         return 0
@@ -91,7 +92,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     app = QtWidgets.QApplication([sys.argv[0]])
-    app.setOrganizationName("iLinuxAMD")
+    app.setOrganizationName("AMD64 Linmac26")
     app.setApplicationName(edition.PRODUCT_NAME)
     app.setApplicationVersion(edition.VERSION)
     try:

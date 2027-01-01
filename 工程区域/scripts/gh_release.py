@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Publish the current iLinuxAMD release to GitHub Releases.
+"""Publish the current AMD64 Linmac26 release to GitHub Releases.
 
 Creates a draft GitHub release for the version declared in
 `engine/apfelkern/ilinuxamd/Edition.h` (tag `vXX.XX`, target `main`), uploads the main
@@ -105,7 +105,7 @@ def sha256_file(path: Path) -> str:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Publish the current iLinuxAMD release to GitHub Releases")
+    ap = argparse.ArgumentParser(description="Publish the current AMD64 Linmac26 release to GitHub Releases")
     ap.add_argument("--repo", help="GitHub repository as owner/name (default: origin remote)")
     ap.add_argument("--dry-run", action="store_true", help="validate inputs without calling the API")
     args = ap.parse_args()
@@ -113,7 +113,7 @@ def main() -> int:
     version = version_of(EDITION)
     tag = f"v{version}"
     notes_path = DOCS / f"发行说明-v{version}.md"
-    deb = OUT / "软件包" / f"ilinuxamd_{version}_amd64.deb"
+    deb = OUT / "软件包" / f"amd64-linmac26_{version}_amd64.deb"
     sums = OUT / "SHA256SUMS"
     for p in (notes_path, deb, sums):
         if not p.is_file():
@@ -124,7 +124,7 @@ def main() -> int:
     if f"{deb_hash}  {deb.relative_to(OUT)}" not in sums_text and deb_hash not in sums_text:
         raise SystemExit(f"SHA256SUMS does not match {deb.name} ({deb_hash})")
     repo = args.repo or repo_from_origin()
-    release_name = f"iLinuxAMD {tag}"
+    release_name = f"AMD64 Linmac26 {tag}"
     plan = {
         "repo": repo, "tag": tag, "name": release_name,
         "assets": [deb.name, sums.name],

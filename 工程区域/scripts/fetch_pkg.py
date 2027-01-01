@@ -81,7 +81,7 @@ class RangeDownloader:
             pos = start + have
             req = urllib.request.Request(self.url, headers={
                 "Range": f"bytes={pos}-{end - 1}",
-                "User-Agent": "iLinuxAMD/00.01",
+                "User-Agent": "AMD64 Linmac26/00.01",
             })
             try:
                 with urllib.request.urlopen(req, timeout=60) as resp:

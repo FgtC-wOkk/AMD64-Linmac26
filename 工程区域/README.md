@@ -1,4 +1,4 @@
-# 工程区域说明（iLinuxAMD）
+# 工程区域说明（AMD64 Linmac26）
 
 本目录是项目的**唯一源码存放处**（规范见仓库根 `AGENTS.md`）。下面说明每个子目录的职责、
 哪些内容是可再生的临时产物、以及从改动到交付的标准工作流。
@@ -11,7 +11,7 @@
 
 | 路径 | 职责 | 可再生？ |
 | --- | --- | --- |
-| `engine/apfelkern/` | 引擎工作副本（ikernel / fwprep / apfelkern-session / PySide6 宿主前端 `ilinuxamd_py/`；旧 C++ 宿主 `ilinuxamd/` 为参考实现），来源是 `源代码资产/` 的只读资产 | 否（源码） |
+| `engine/apfelkern/` | 引擎工作副本（ikernel / fwprep / apfelkern-session / PySide6 宿主前端 `amd64_linmac26_py/`；旧 C++ 宿主 `ilinuxamd/` 为参考实现），来源是 `源代码资产/` 的只读资产 | 否（源码） |
 | `engine/apfelkern/build/` | 引擎与宿主端的 CMake/Ninja 构建树 | 是（可 `ninja -C build` 重建） |
 | `engine/gpu-host/` | GPU 宿主进程 `gpu-host`、着色器编译助手 `reims-vgpu-compile` 与第三方许可文本（发布用二进制，去调试符号） | 否（发布件） |
 | `engine/gpu-bundle/` | 访客侧 Metal 插件 `reims-graphics.bundle`（随 DEB 安装到系统目录） | 否（发布件） |
@@ -30,8 +30,8 @@
 1. **改引擎 / 宿主端**
    ```bash
    cd 工程区域/engine/apfelkern
-   ninja -C build --target ikernel-stub   # 宿主机上的 stub（宿主界面为纯 Python 的 ilinuxamd_py/，无需编译）
-   python3 ilinuxamd_py/build_resources.py  # 改过图标后重编 resources.rcc
+   ninja -C build --target ikernel-stub   # 宿主机上的 stub（宿主界面为纯 Python 的 amd64_linmac26_py/，无需编译）
+   python3 amd64_linmac26_py/build_resources.py  # 改过图标后重编 resources.rcc
    # 完整引擎（NDK ikernel/p0probe、Go fwprep、会话）用：
    bash ../../../工具链和资源文件必存档/构建与打包/一键构建.sh
    ```
@@ -40,7 +40,7 @@
 3. **打包**（只产出一个主程序 DEB + 独立系统包文件，落到用户指定目录）
    ```bash
    python3 工具链和资源文件必存档/构建与打包/build_deb.py
-   # → 产物作品储存与交付/软件包/ilinuxamd_<版本>_amd64.deb
+   # → 产物作品储存与交付/软件包/amd64-linmac26_<版本>_amd64.deb
    # → 产物作品储存与交付/系统包/InstallAssistant.pkg（硬链接，不重复占盘）
    ```
 4. **验收**（无 root 依赖；含从交付 DEB 实际启动 macOS 26 的实测）

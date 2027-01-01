@@ -507,7 +507,7 @@ void add_virtual_services() {
   int platform = -1;
   uint64_t top = 0;
   for (size_t i = 0; i < g_nodes.size(); ++i) {
-    // iLinuxAMD: the Intel registry renames its platform node to IOPlatformExpertDevice
+    // AMD64 Linmac26: the Intel registry renames its platform node to IOPlatformExpertDevice
     // (fwprep intel_registry.go), so both classes name the platform the services hang under.
     if (platform < 0 && (g_nodes[i].cls == "AppleARMPE" || g_nodes[i].cls == "IOPlatformExpertDevice"))
       platform = static_cast<int>(i);
@@ -683,7 +683,7 @@ void add_network_stack() {
     if (g_nodes[i].cls == "IONetworkStack") have_stack = true;
     if (g_nodes[i].cls == "IONetworkInterface") have_iface = true;
     if (resources < 0 && g_nodes[i].cls == "IOResources") resources = static_cast<int>(i);
-    // iLinuxAMD: the Intel registry renames its platform node to IOPlatformExpertDevice
+    // AMD64 Linmac26: the Intel registry renames its platform node to IOPlatformExpertDevice
     // (fwprep intel_registry.go), so both classes name the platform the services hang under.
     if (platform < 0 && (g_nodes[i].cls == "AppleARMPE" || g_nodes[i].cls == "IOPlatformExpertDevice"))
       platform = static_cast<int>(i);

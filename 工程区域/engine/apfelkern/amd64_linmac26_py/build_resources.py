@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Compile resources.qrc into resources.rcc with Qt's rcc binary tool.
 
-Usage: python3 工程区域/engine/apfelkern/ilinuxamd_py/build_resources.py
+Usage: python3 工程区域/engine/apfelkern/amd64_linmac26_py/build_resources.py
 Uses pyside6-rcc when present, otherwise the system Qt 6 rcc (/usr/lib/qt6/libexec/rcc).
 """
 

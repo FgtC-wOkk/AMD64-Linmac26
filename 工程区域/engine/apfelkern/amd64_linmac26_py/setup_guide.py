@@ -130,7 +130,7 @@ class SetupGuide(QtWidgets.QWidget):
         top_lay.setContentsMargins(28, 20, 28, 14)
         top_lay.setSpacing(6)
         row = widgets.hbox(spacing=10)
-        self.title_label = widgets.label("iLinuxAMD", "muted")
+        self.title_label = widgets.label("AMD64 Linmac26", "muted")
         self.step_label = widgets.label("", "stepLabel")
         row.addWidget(self.title_label)
         row.addStretch(1)
@@ -172,7 +172,7 @@ class SetupGuide(QtWidgets.QWidget):
         logo.setPixmap(icons.raw_pixmap("logo", 88))
         logo.setAlignment(QtCore.Qt.AlignmentFlag.AlignHCenter)
         lay.addWidget(logo)
-        t = widgets.label(edition.tr("欢迎使用 iLinuxAMD", "Welcome to iLinuxAMD"), "heroTitle")
+        t = widgets.label(edition.tr("欢迎使用 AMD64 Linmac26", "Welcome to AMD64 Linmac26"), "heroTitle")
         t.setAlignment(QtCore.Qt.AlignmentFlag.AlignHCenter)
         lay.addWidget(t)
         sub = widgets.label(
@@ -201,8 +201,8 @@ class SetupGuide(QtWidgets.QWidget):
             row.addWidget(widgets.label(edition.tr(zh, en), "rowLabel", wrap=True), 1)
             card.body.addLayout(row)
         card.body.addWidget(widgets.label(
-            edition.tr("iLinuxAMD 不包含任何 Apple 固件或系统镜像；系统包仅限在符合 Apple 许可的范围内私用。",
-                       "iLinuxAMD contains no Apple firmware or system images; use the installer only under Apple's terms."),
+            edition.tr("AMD64 Linmac26 不包含任何 Apple 固件或系统镜像；系统包仅限在符合 Apple 许可的范围内私用。",
+                       "AMD64 Linmac26 contains no Apple firmware or system images; use the installer only under Apple's terms."),
             "caption", wrap=True))
         page.body.addWidget(card)
         page.body.addStretch(1)
@@ -268,7 +268,7 @@ class SetupGuide(QtWidgets.QWidget):
         page = widgets.ScrollPage()
         page.body.addWidget(widgets.page_header(
             edition.tr("设备检查", "This device"),
-            edition.tr("确认这台电脑满足运行 iLinuxAMD 的基本条件。", "Check that this computer meets iLinuxAMD's requirements.")))
+            edition.tr("确认这台电脑满足运行 AMD64 Linmac26 的基本条件。", "Check that this computer meets AMD64 Linmac26's requirements.")))
         card = widgets.Card()
         self.b_arch, self.v_arch = self._device_row(card, edition.tr("处理器架构（需要 x86_64）", "CPU architecture (x86_64 required)"))
         self.b_avx, self.v_avx = self._device_row(card, edition.tr("指令集（需要 AVX2 与 F16C）", "Instruction sets (AVX2 and F16C required)"))
@@ -312,7 +312,7 @@ class SetupGuide(QtWidgets.QWidget):
         page = widgets.ScrollPage()
         page.body.addWidget(widgets.page_header(
             edition.tr("后台运行", "Background"),
-            edition.tr("iLinuxAMD 关闭窗口后会停止 macOS；如需继续运行，请保持窗口打开。",
+            edition.tr("AMD64 Linmac26 关闭窗口后会停止 macOS；如需继续运行，请保持窗口打开。",
                        "Closing the window stops macOS; keep it open while you use the system.")))
         card = widgets.Card()
         card.body.addWidget(widgets.label(
@@ -329,8 +329,8 @@ class SetupGuide(QtWidgets.QWidget):
         page = widgets.ScrollPage()
         page.body.addWidget(widgets.page_header(
             edition.tr("macOS 26 固件", "macOS 26 firmware"),
-            edition.tr("需要 Apple 的安装包 InstallAssistant.pkg（约 18.4 GB）。iLinuxAMD 不随包分发该文件。",
-                       "Apple's installer package InstallAssistant.pkg (~18.4 GB) is required. iLinuxAMD does not ship it.")))
+            edition.tr("需要 Apple 的安装包 InstallAssistant.pkg（约 18.4 GB）。AMD64 Linmac26 不随包分发该文件。",
+                       "Apple's installer package InstallAssistant.pkg (~18.4 GB) is required. AMD64 Linmac26 does not ship it.")))
         card = widgets.Card()
         self.fw_badge = widgets.badge("…", "muted")
         head = widgets.hbox(spacing=8)

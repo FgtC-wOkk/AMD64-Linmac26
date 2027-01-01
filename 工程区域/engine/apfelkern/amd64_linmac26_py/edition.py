@@ -7,18 +7,41 @@ import os
 from pathlib import Path
 
 VERSION = "00.11"
-PRODUCT_NAME = "iLinuxAMD"
-PACKAGE_NAME = "ilinuxamd"
-DESKTOP_ID = "org.ilinuxamd.App"
-ICON_NAME = "ilinuxamd"
-CONFIG_DIR = "ilinuxamd"
+PRODUCT_NAME = "AMD64 Linmac26"
+PACKAGE_NAME = "amd64-linmac26"
+DESKTOP_ID = "org.amd64linmac26.App"
+ICON_NAME = "amd64-linmac26"
+CONFIG_DIR = "amd64-linmac26"
 CONFIG_FILE = "standard.conf"
-DATA_FOLDER = "ilinuxamd"
+DATA_FOLDER = "amd64-linmac26"
+# Names used before the v00.12 rename; migrate_legacy_dirs moves them out of the way.
+LEGACY_CONFIG_DIR = "ilinuxamd"
+LEGACY_DATA_FOLDER = "ilinuxamd"
 DEFAULT_PORT = 27042
 LICENSE_ID = "GPL-3.0-or-later"
 REPO_URL = "https://github.com/WOKKWQX/AMD64-Linmac26"
 
 _lang = "zh"
+
+
+def migrate_legacy_dirs() -> None:
+    """Move the data and config folders of a pre-rename install to the new names.
+
+    Only runs when the new folder does not exist yet, so an existing install is never
+    overwritten; the big system package and prepared root move with one rename inside
+    the same home directory.
+    """
+    home = os.path.expanduser("~")
+    data_base = os.environ.get("XDG_DATA_HOME") or os.path.join(home, ".local", "share")
+    cfg_base = os.environ.get("XDG_CONFIG_HOME") or os.path.join(home, ".config")
+    for base, old, new in ((data_base, LEGACY_DATA_FOLDER, DATA_FOLDER),
+                           (cfg_base, LEGACY_CONFIG_DIR, CONFIG_DIR)):
+        old_path, new_path = os.path.join(base, old), os.path.join(base, new)
+        if os.path.isdir(old_path) and not os.path.exists(new_path):
+            try:
+                os.rename(old_path, new_path)
+            except OSError:
+                pass
 
 
 def data_dir() -> str:

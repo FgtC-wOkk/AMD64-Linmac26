@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Host settings stored in ~/.config/ilinuxamd/standard.conf (INI).
+"""Host settings stored in ~/.config/amd64-linmac26/standard.conf (INI).
 
 The file name and section/key layout are kept identical to the C++ host so an
 existing installation keeps its settings when the PySide6 host replaces it.

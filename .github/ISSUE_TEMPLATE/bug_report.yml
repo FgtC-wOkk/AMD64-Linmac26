@@ -1,5 +1,5 @@
 name: 缺陷报告
-description: 报告 iLinuxAMD 的问题（不要附任何 Apple 固件、系统包或令牌）
+description: 报告 AMD64 Linmac26 的问题（不要附任何 Apple 固件、系统包或令牌）
 labels: [type/fix]
 body:
   - type: markdown
@@ -11,9 +11,9 @@ body:
   - type: input
     id: version
     attributes:
-      label: iLinuxAMD 版本
-      description: "`ilinuxamd --edition-info` 的输出（或设置 → 关于）"
-      placeholder: "iLinuxAMD v00.10（ilinuxamd / 00.10）"
+      label: AMD64 Linmac26 版本
+      description: "`amd64-linmac26 --edition-info` 的输出（或设置 → 关于）"
+      placeholder: "AMD64 Linmac26 v00.12（amd64-linmac26 / 00.12）"
     validations:
       required: true
 
@@ -52,7 +52,7 @@ body:
     id: logs
     attributes:
       label: 日志与诊断
-      description: "设置 → 反馈与诊断 → 导出诊断报告，或 `ilinuxamd --network-check`；请删去任何敏感信息"
+      description: "设置 → 反馈与诊断 → 导出诊断报告，或 `amd64-linmac26 --network-check`；请删去任何敏感信息"
       render: text
     validations:
       required: false

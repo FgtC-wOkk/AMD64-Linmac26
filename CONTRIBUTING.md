@@ -1,4 +1,4 @@
-# 参与 iLinuxAMD 开发（CONTRIBUTING）
+# 参与 AMD64 Linmac26 开发（CONTRIBUTING）
 
 感谢你愿意参与。本文件说明开发环境、代码规范、测试要求和提交流程；项目目标、目录纪律与
 红线以根目录 [AGENTS.md](AGENTS.md) 为准。
@@ -21,7 +21,7 @@
 
 - Go 1.26.5（`工具链/go`）：构建 `fwprep`
 - Android NDK r27c（`工具链/android-ndk-r27c`）：构建 `ikernel` 与 `p0probe`
-- CMake + Ninja + C++20 编译器：构建 `ikernel-stub`（宿主界面 `ilinuxamd_py/` 为纯 Python，无需 Qt 开发包）
+- CMake + Ninja + C++20 编译器：构建 `ikernel-stub`（宿主界面 `amd64_linmac26_py/` 为纯 Python，无需 Qt 开发包）
 - `工具链/lld/ld64.lld` 与 `clang`：构建访客会话程序 `apfelkern-session`
 - 离线 Rust 工具链与 cargo 缓存：重建 `gpu-host` 时使用（见上游台账）
 
@@ -63,7 +63,7 @@ sh 工程区域/engine/apfelkern/scripts/test-guest.sh
 
 ### C++ / Qt（宿主与内核）
 
-- 默认宿主是 `ilinuxamd_py/` 的 PySide6 界面（规范见下一小节）；旧 C++ 宿主（`ilinuxamd/`、
+- 默认宿主是 `amd64_linmac26_py/` 的 PySide6 界面（规范见下一小节）；旧 C++ 宿主（`ilinuxamd/`、
   `shell/`）为默认不构建的参考实现（CMake 选项 `BUILD_ILINUXAMD`/`BUILD_LEGACY_APFELKERN`
   默认 OFF），修改它时保持可编译、API 不高于 Qt 6.4（必要时用 `#if QT_VERSION`）。
 - 内核位于 `kernel/`，直接与 iDroid 上游同构：新增 x86_64 代码优先放新文件
@@ -72,23 +72,23 @@ sh 工程区域/engine/apfelkern/scripts/test-guest.sh
   `kernel/gpu_link.h` 只能追加，不改变既有格式语义。
 - 编译新增代码零告警；不要留下调试日志（调试输出用 `--log missing,frames,...` 掩码门控）。
 
-### PySide6 宿主界面（`ilinuxamd_py/`，默认宿主）
+### PySide6 宿主界面（`amd64_linmac26_py/`，默认宿主）
 
-- **外观只改一处**：配色、圆角、QSS 与固定 `QPalette` 集中在 `ilinuxamd_py/theme.py`；页面里不要散写
+- **外观只改一处**：配色、圆角、QSS 与固定 `QPalette` 集中在 `amd64_linmac26_py/theme.py`；页面里不要散写
   `setStyleSheet`，统一使用 `widgets.py` 的 `Card`/`Row`/`ScrollPage`/`button` 等控件。
 - **布局**：只用 `QVBoxLayout`/`QHBoxLayout`/`QGridLayout`/`QStackedWidget`，不要用绝对坐标或
   `setGeometry` 摆放控件。
 - **图标**：`assets/icons/*.svg`（白色线稿，运行时按主题着色）加入 `resources.qrc` 后执行
-  `python3 工程区域/engine/apfelkern/ilinuxamd_py/build_resources.py` 重新生成 `resources.rcc`；
+  `python3 工程区域/engine/apfelkern/amd64_linmac26_py/build_resources.py` 重新生成 `resources.rcc`；
   代码里用 `icons.icon("name")` 取图标。
-- **运行**：`cd 工程区域/engine/apfelkern && python3 -m ilinuxamd_py --no-start`；仅依赖 PySide6 的
+- **运行**：`cd 工程区域/engine/apfelkern && python3 -m amd64_linmac26_py --no-start`；仅依赖 PySide6 的
   QtCore/QtGui/QtWidgets 与 Qt 的 SVG 插件，不依赖 QtNetwork。
 - **命令行契约**与旧 C++ `main.cpp` 保持兼容（`--edition-info`、`--network-check`、`--no-start`、
   `--guide-step N`、`--open-settings --settings-page PAGE`、`--grab FILE --grab-delay MS`、
   `--shot FILE@SEC`、`--quit-after SEC`），新增或调整参数时同步 `ilinuxamd/main.cpp` 与
   `verify_release.py`。
-- **打包**：`build_deb.py` 把本目录安装到 `/usr/lib/ilinuxamd/ilinuxamd_py/`（并随包携带
-  `scripts/fetch_pkg.py`）、生成 `/usr/bin/ilinuxamd` 启动脚本；新增运行依赖时同步更新
+- **打包**：`build_deb.py` 把本目录安装到 `/usr/lib/amd64-linmac26/amd64_linmac26_py/`（并随包携带
+  `scripts/fetch_pkg.py`）、生成 `/usr/bin/amd64-linmac26` 启动脚本；新增运行依赖时同步更新
   `PY_RUNTIME_DEPENDS` 与《兼容性矩阵.md》。
 
 ### Go（`tools/fwprep/`）
@@ -101,7 +101,7 @@ sh 工程区域/engine/apfelkern/scripts/test-guest.sh
 
 - 仅用标准库；脚本入口带职责清晰的模块 docstring。
 - 打包脚本 `build_deb.py` 必须按二进制真实符号声明依赖下限，不得钉死构建机版本；
-  交付目录只允许当前 `ilinuxamd_<版本>_amd64.deb`、`InstallAssistant.pkg` 与 `SHA256SUMS`。
+  交付目录只允许当前 `amd64-linmac26_<版本>_amd64.deb`、`InstallAssistant.pkg` 与 `SHA256SUMS`。
 - 删除大目录使用 `/usr/bin/rm`，避免桌面安全删除拦截。
 
 ## 4. 版本规则与文档同步
@@ -152,7 +152,7 @@ sh scripts/test-root.sh <系统根路径>
 
 ## 7. 报告问题
 
-请附：iLinuxAMD 版本（设置 → 关于 或 `ilinuxamd --edition-info`）、Linux 发行版与内核、
+请附：AMD64 Linmac26 版本（设置 → 关于 或 `amd64-linmac26 --edition-info`）、Linux 发行版与内核、
 GPU 与 Vulkan 驱动、复现步骤、内核/应用日志（设置 → 反馈与诊断 → 导出诊断报告，或
-`ilinuxamd --network-check` 网络诊断输出），以及系统包 SHA-256。不要附包含 Apple 固件内容
+`amd64-linmac26 --network-check` 网络诊断输出），以及系统包 SHA-256。不要附包含 Apple 固件内容
 的文件。
