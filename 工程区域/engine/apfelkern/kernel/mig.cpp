@@ -416,6 +416,7 @@ uint32_t host_info(int32_t flavor, int32_t* out, uint32_t cap) {
       uint32_t n = cap > 64 ? 64 : cap;
       memset(out, 0, n * 4);
       ILOG(kMissing, "host_info flavor %d: zeroes", flavor);
+      NOTE_TOLERANT("mig/host_info", "flavor %d", flavor);
       return n;
     }
   }
@@ -547,6 +548,7 @@ uint32_t task_info(int task, int32_t flavor, int32_t* out, uint32_t cap) {
     }
     default:
       ILOG(kMissing, "task_info flavor %d: zeroes", flavor);
+      NOTE_TOLERANT("mig/task_info", "flavor %d", flavor);
       return cap > 128 ? 128 : cap;
   }
 }

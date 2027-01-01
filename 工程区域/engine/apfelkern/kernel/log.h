@@ -6,6 +6,8 @@
 #include <cstdarg>
 #include <cstdint>
 
+#include "census.h"
+
 namespace idroid {
 
 enum class Log : uint32_t {
@@ -40,7 +42,10 @@ void vlogf(const char* fmt, va_list ap);
 
 }  // namespace idroid
 
-#define ILOG(kind, ...)                                     \
-  do {                                                      \
-    if (::idroid::log_on(::idroid::Log::kind)) ::idroid::logf(__VA_ARGS__); \
+#define ILOG(kind, fmt, ...)                                           \
+  do {                                                                 \
+    if (::idroid::log_on(::idroid::Log::kind))                         \
+      ::idroid::logf(fmt __VA_OPT__(,) __VA_ARGS__);                   \
+    if constexpr (::idroid::Log::kind == ::idroid::Log::kMissing)      \
+      ::idroid::census::note_missing(__FILE__, __LINE__, fmt);         \
   } while (0)

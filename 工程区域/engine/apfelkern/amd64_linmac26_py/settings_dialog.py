@@ -10,7 +10,7 @@ import shutil
 
 from PySide6 import QtCore, QtGui, QtWidgets
 
-from . import edition, icons, network_check, widgets
+from . import census, edition, icons, network_check, widgets
 from .config import HostConfig
 from .engine import find_helper
 
@@ -522,8 +522,36 @@ class SettingsDialog(QtWidgets.QDialog):
         row.addStretch(1)
         net.body.addLayout(row)
         page.body.addWidget(net)
+
+        boundary = self._rows_card(edition.tr("仿真边界（C2 账本 Top-8）", "Simulation boundary (C2 census Top-8)"))
+        self.census_out = QtWidgets.QPlainTextEdit()
+        self.census_out.setReadOnly(True)
+        self.census_out.setMinimumHeight(130)
+        self.census_out.setPlaceholderText(edition.tr(
+            "启动 macOS 后，内核在退出或周期性写入缺失与宽容命中汇总。",
+            "Start macOS; the kernel writes the missing/tolerant summary on exit and periodically."))
+        boundary.body.addWidget(self.census_out)
+        crow = widgets.hbox(spacing=8)
+        refresh_census = widgets.button(edition.tr("刷新仿真边界", "Refresh census"), "ghost", "restart",
+                                        handler=self._load_census)
+        crow.addWidget(refresh_census)
+        crow.addStretch(1)
+        boundary.body.addLayout(crow)
+        page.body.addWidget(boundary)
+        self._load_census()
         page.body.addStretch(1)
         return page
+
+    def _load_census(self) -> None:
+        log_path = os.path.join(edition.data_dir(), "logs", "kernel-boot.log")
+        data = census.latest_census(log_path)
+        if data is None:
+            self.census_out.setPlainText(edition.tr(
+                "暂无内核汇总：启动 macOS 后，内核会在退出或周期性写入。",
+                "No kernel census yet: it is written on exit or periodically while macOS runs."))
+        else:
+            self.census_out.setPlainText(census.format_summary(data))
+
 
     def _run_network(self) -> None:
         QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CursorShape.WaitCursor)

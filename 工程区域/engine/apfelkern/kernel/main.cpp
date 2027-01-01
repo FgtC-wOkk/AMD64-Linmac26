@@ -20,6 +20,7 @@
 #include "hostlink.h"
 #include "identity.h"
 #include "torch.h"
+#include "census.h"
 #include "commpage.h"
 #include "loader.h"
 #include "log.h"
@@ -240,6 +241,7 @@ int main(int argc, char** argv) {
     }
   }
   shm::init();
+  census::init();
   iokit::init_panel_power();
   battery::init();  // before the first fork: every guest process reads the same report
   iokit::init();

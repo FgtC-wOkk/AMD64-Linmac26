@@ -26,7 +26,7 @@ target_link_options(p0probe PRIVATE ${APFELKERN_LINK})
 # arch/x86_64. Not built: trap.cpp, commpage.cpp (replaced by the files of the same name in
 # arch/x86_64, and kept as the reference for merges) and isa_compat.cpp (arm64 only).
 add_executable(ikernel
-  main.cpp log.cpp darwin.cpp vm.cpp loader.cpp path.cpp identity.cpp signals.cpp
+  main.cpp log.cpp census.cpp darwin.cpp vm.cpp loader.cpp path.cpp identity.cpp signals.cpp
   bsd.cpp bsd_lock.cpp bsd_fd.cpp bsd_sysctl.cpp bsd_proc.cpp bsd_fs.cpp bsd_net.cpp
   bsd_if.cpp bsd_misc.cpp bsd_aio.cpp codesign.cpp mach.cpp mig.cpp ipc.cpp iosurface.cpp gpu.cpp
   shm.cpp proc.cpp memobj.cpp iokit.cpp battery.cpp torch.cpp hostlink.cpp threads.cpp

@@ -33,6 +33,7 @@
 #include "iosurface.h"
 #include "ipc.h"
 #include "lock.h"
+#include "census.h"
 #include "log.h"
 #include "object_list.h"
 #include "path.h"
@@ -2930,7 +2931,11 @@ int32_t fb_method(const Node& n, uint32_t selector, const std::vector<uint64_t>&
       return kIOReturnUnsupported;
     default:  // the rest sets something of a real card's (the gamma, the cursor)
       // (21, with four numbers, is not in the published table: this release's own.)
-      return selector <= 21 ? 0 : kIOReturnBadArgument;
+      if (selector <= 21) {
+        NOTE_TOLERANT("iokit/fb_method", "selector %u", selector);
+        return 0;
+      }
+      return kIOReturnBadArgument;
   }
 }
 
@@ -3915,6 +3920,7 @@ bool serve(Kobj kind, const Request& rq, ReplySpec& out) {
         // Apfelkern: the driver of the file system modules (LiveFS). fskitd makes call 1 at
         // its start and ends when the call fails. No module mounts a volume here, so each
         // call succeeds with zeroes.
+        NOTE_TOLERANT("iokit/lifs", "selector %u", selector);
       } else if (cn.type == kHidFastPathClientType && conforms(g_nodes[cn.node], "IOHIDEventService")) {
         // 0 opens, 1 closes, 2 copies the latest event into the mapping (u32 size, the
         // event), none when the host's device motion is not on (a quarter of a second old).
@@ -4246,6 +4252,7 @@ bool serve(Kobj kind, const Request& rq, ReplySpec& out) {
         out.ret = kIOReturnUnsupported;
         return true;
       }
+      if (accepting(cls)) NOTE_TOLERANT("iokit/accepting", "%s", cls.c_str());
       out.inband(obytes.data(), inband_out);
       out.u32(scalar_out);
       for (uint32_t k = 0; k < scalar_out; ++k) out.u64(oscal[k]);

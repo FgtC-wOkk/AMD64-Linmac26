@@ -617,6 +617,7 @@ Sys sysctlbyname(Ctx&, const uint64_t* a) {
         dv->set = true;
       }
       ILOG(kMissing, "sysctlbyname %.*s set (kept)", static_cast<int>(a[1]), nm);
+      NOTE_TOLERANT("bsd_sysctl", "%.*s", static_cast<int>(a[1]), nm);
       return Sys::ok();
     }
     if (dv && dv->set) return dyn_read(*dv, a[2], a[3]);

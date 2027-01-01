@@ -18,7 +18,7 @@ APF = Path(__file__).resolve().parents[1] / "engine" / "apfelkern"
 if str(APF) not in sys.path:
     sys.path.insert(0, str(APF))
 
-from amd64_linmac26_py import edition  # noqa: E402
+from amd64_linmac26_py import census, edition  # noqa: E402
 from amd64_linmac26_py.config import HostConfig  # noqa: E402
 
 ENV_KEYS = ("HOME", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "LANG", "LC_ALL", "LC_MESSAGES")
@@ -214,6 +214,37 @@ class ConfigTest(HostTestCase):
         self.assertEqual(cfg.download_connections, 1)
         self.assertEqual(cfg.log_cats, ["foo", "bar"])
         self.assertEqual(cfg.resolved_lang(), "en")
+
+
+class CensusTest(unittest.TestCase):
+    def test_parse_and_latest(self) -> None:
+        line = ('ikernel-census: {"version":1,"missing":[{"category":"bsd","name":"ioctl %#llx",'
+                '"position":"bsd.cpp:1784","count":3}],"tolerant":[{"category":"bsd_fs","name":"mount",'
+                '"position":"bsd_fs.cpp:1630","count":2}]}')
+        data = census.parse_line(line)
+        self.assertIsNotNone(data)
+        self.assertEqual(data["missing"][0]["count"], 3)
+        self.assertIsNone(census.parse_line("not a census line"))
+        self.assertIsNone(census.parse_line("ikernel-census: {bad json"))
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "kernel-boot.log"
+            log.write_text("boot line\n" + line + "\nnoise\n" + line.replace('"count":3', '"count":9') + "\n",
+                           encoding="utf-8")
+            latest = census.latest_census(str(log))
+            self.assertIsNotNone(latest)
+            self.assertEqual(latest["missing"][0]["count"], 9)
+            self.assertIsNone(census.latest_census(str(Path(td) / "missing.log")))
+
+    def test_format_top_n(self) -> None:
+        data = {"missing": [{"category": "mig", "name": "task_info flavor %d", "position": "mig.cpp:549", "count": 2},
+                            {"category": "iokit", "name": "ioctl", "position": "iokit.cpp:10", "count": 7}],
+                "tolerant": []}
+        self.assertEqual([r["count"] for r in census.top_entries(data, "missing", 1)], [7])
+        text = census.format_summary(data, limit=8)
+        self.assertIn("kMissing 未实现/降级 Top-8:", text)
+        self.assertIn("[iokit] ioctl  (iokit.cpp:10)", text)
+        self.assertIn("宽容命中（成功+零填充）: 暂无命中", text)
+        self.assertIn("暂无命中", census.format_summary({}, limit=5))
 
 
 if __name__ == "__main__":

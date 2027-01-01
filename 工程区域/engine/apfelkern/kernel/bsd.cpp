@@ -37,6 +37,7 @@
 #include "torch.h"
 #include "darwin.h"
 #include "loader.h"
+#include "census.h"
 #include "log.h"
 #include "memobj.h"
 #include "path.h"
@@ -1235,6 +1236,7 @@ Sys do_ulock_wake(uint32_t op, uint64_t addr) {
 
 [[noreturn]] void do_exit(int status) {
   ILOG(kTrap, "exit(%d)", status);
+  census::dump_json();
   proc::on_exit(status << 8);
   _exit(status);
 }
