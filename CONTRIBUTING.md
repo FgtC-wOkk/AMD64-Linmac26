@@ -72,6 +72,21 @@ sh 工程区域/engine/apfelkern/scripts/test-guest.sh
   `kernel/gpu_link.h` 只能追加，不改变既有格式语义。
 - 编译新增代码零告警；不要留下调试日志（调试输出用 `--log missing,frames,...` 掩码门控）。
 
+### PySide6 宿主界面（`ilinuxamd_py/`，与 C++ 宿主并存迁移中）
+
+- **外观只改一处**：配色、圆角、QSS 与固定 `QPalette` 集中在 `ilinuxamd_py/theme.py`；页面里不要散写
+  `setStyleSheet`，统一使用 `widgets.py` 的 `Card`/`Row`/`ScrollPage`/`button` 等控件。
+- **布局**：只用 `QVBoxLayout`/`QHBoxLayout`/`QGridLayout`/`QStackedWidget`，不要用绝对坐标或
+  `setGeometry` 摆放控件。
+- **图标**：`assets/icons/*.svg`（白色线稿，运行时按主题着色）加入 `resources.qrc` 后执行
+  `python3 工程区域/engine/apfelkern/ilinuxamd_py/build_resources.py` 重新生成 `resources.rcc`；
+  代码里用 `icons.icon("name")` 取图标。
+- **运行**：`cd 工程区域/engine/apfelkern && python3 -m ilinuxamd_py --no-start`；仅依赖 PySide6 的
+  QtCore/QtGui/QtWidgets 与 Qt 的 SVG 插件，不依赖 QtNetwork。
+- **命令行契约**与 C++ `main.cpp` 一致（`--edition-info`、`--network-check`、`--no-start`、
+  `--guide-step N`、`--open-settings --settings-page PAGE`、`--grab FILE --grab-delay MS`、
+  `--shot FILE@SEC`、`--quit-after SEC`），新增或调整参数时两边同步。
+
 ### Go（`tools/fwprep/`）
 
 - 运行 `gofmt -w tools/fwprep` 保持格式；`go test ./...` 须通过（如本机有测试）。

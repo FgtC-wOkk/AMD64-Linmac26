@@ -1,0 +1,32 @@
+<!DOCTYPE RCC>
+<RCC version="1.0">
+<qresource prefix="/">
+    <file>assets/icons/about.svg</file>
+    <file>assets/icons/apps.svg</file>
+    <file>assets/icons/back.svg</file>
+    <file>assets/icons/check.svg</file>
+    <file>assets/icons/chevron-down.svg</file>
+    <file>assets/icons/copy.svg</file>
+    <file>assets/icons/cpu.svg</file>
+    <file>assets/icons/device.svg</file>
+    <file>assets/icons/display.svg</file>
+    <file>assets/icons/download.svg</file>
+    <file>assets/icons/folder.svg</file>
+    <file>assets/icons/guide.svg</file>
+    <file>assets/icons/hardware.svg</file>
+    <file>assets/icons/import.svg</file>
+    <file>assets/icons/input.svg</file>
+    <file>assets/icons/language.svg</file>
+    <file>assets/icons/logo.svg</file>
+    <file>assets/icons/network.svg</file>
+    <file>assets/icons/open.svg</file>
+    <file>assets/icons/play.svg</file>
+    <file>assets/icons/restart.svg</file>
+    <file>assets/icons/settings.svg</file>
+    <file>assets/icons/share.svg</file>
+    <file>assets/icons/stop.svg</file>
+    <file>assets/icons/storage.svg</file>
+    <file>assets/icons/support.svg</file>
+    <file>assets/icons/warning.svg</file>
+</qresource>
+</RCC>
