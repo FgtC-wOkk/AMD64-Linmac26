@@ -474,10 +474,10 @@ func isMac(root string) bool { return productName(root) == "macOS" }
 // disabledLabels are the labels disabled on the root's kind of device.
 func disabledLabels(watch bool) []string {
 	if !watch {
-		return launchdDisabledLabels
+		return intelSpec.phoneDisabledLabels()
 	}
 	var out []string
-	for _, l := range launchdDisabledLabels {
+	for _, l := range intelSpec.phoneDisabledLabels() {
 		if !watchOwnLabels[l] {
 			out = append(out, l)
 		}
@@ -499,7 +499,7 @@ func pruneLaunchdDocFor(doc map[string]any, watch bool) {
 				continue
 			}
 			label, _ := job["Label"].(string)
-			if launchdCoreKeepLabels[label] || launchdEagerLabels[label] || (watch && watchKeepLabels[label]) {
+			if intelSpec.phoneKeep(label) || launchdEagerLabels[label] || (watch && watchKeepLabels[label]) {
 				continue
 			}
 			if disabled[label] {
