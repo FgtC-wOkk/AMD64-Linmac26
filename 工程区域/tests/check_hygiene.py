@@ -18,7 +18,9 @@ Checks:
     README.md, 工程区域/README.md, 第二阶段规划.md, the PR template and the
     lightweight CI workflow (.github/workflows/ci.yml);
   * 工程意识与教训.md is present and keeps its four core clauses (根因优先,
-    同类问题不再复现, 对外扩展, 单一来源), so deleting a clause breaks the gate.
+    同类问题不再复现, 对外扩展, 单一来源), so deleting a clause breaks the gate;
+  * 软件工程方向.md is present and keeps its four markers (v00.12, 退出条件,
+    止损线, 对外扩展), so deleting the direction document or a marker breaks the gate.
 """
 
 from __future__ import annotations
@@ -76,6 +78,7 @@ def main() -> int:
         PROJECT / "docs" / "根因收口与契约化方案.md",
         PROJECT / "docs" / "Git工作流规范.md",
         PROJECT / "docs" / "工程意识与教训.md",
+        PROJECT / "docs" / "软件工程方向.md",
     ]
     missing = [str(p.relative_to(ROOT)) for p in required if not p.is_file()]
     check("开源文档齐全（README/LICENSE/CONTRIBUTING/THIRD_PARTY_NOTICES 与工程文档）",
@@ -231,6 +234,24 @@ def main() -> int:
           + (f" (+{len(missing_consciousness) - 5})" if len(missing_consciousness) > 5 else "")
           if missing_consciousness
           else f"{len(consciousness)} file / {consciousness_markers} markers")
+
+    # 10. 软件工程方向 (direction document) wired into the gate (Issue #22)
+    direction = [PROJECT / "docs" / "软件工程方向.md"]
+    direction_markers = ("v00.12", "退出条件", "止损线", "对外扩展")
+    missing_direction: list[str] = []
+    direction_markers_total = 0
+    for path in direction:
+        text = path.read_text(encoding="utf-8", errors="ignore") if path.is_file() else ""
+        for marker in direction_markers:
+            direction_markers_total += 1
+            if marker not in text:
+                missing_direction.append(f"{path.relative_to(ROOT)}:{marker}")
+    check("软件工程方向文档已落盘并保留核心条款",
+          not missing_direction,
+          ", ".join(missing_direction[:5])
+          + (f" (+{len(missing_direction) - 5})" if len(missing_direction) > 5 else "")
+          if missing_direction
+          else f"{len(direction)} file / {direction_markers_total} markers")
 
     if failures:
         print(f"\nHygiene: {len(failures)} check(s) failed")
