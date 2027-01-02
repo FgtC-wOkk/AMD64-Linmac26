@@ -14,6 +14,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import plistlib
 import shutil
 import subprocess
 import sys
@@ -114,6 +115,66 @@ def proc_exes_matching(path_substr: str) -> list[str]:
             found.append(f"{pid}:{exe}")
     return found
 
+
+
+def launchd_cache(root: Path) -> dict:
+    """launchd.plist of a prepared root as a dict ({} when unreadable)."""
+    try:
+        with open(root / "System/Library/xpc/launchd.plist", "rb") as f:
+            doc = plistlib.load(f)
+        return doc if isinstance(doc, dict) else {}
+    except (OSError, plistlib.InvalidFileException, ValueError):
+        return {}
+
+
+def root_state_hash(root: Path) -> str:
+    """Hash of the launchd/registry/session files that the startup reconcile owns."""
+    h = hashlib.sha256()
+    paths = [root / rel for rel in (
+        "System/Library/xpc/launchd.plist", "System/Library/xpc/launchd.plist.orig",
+        "System/Library/xpc/.intel.spec", "System/Library/Caches/idroid/registry.bin",
+        "System/Library/Caches/idroid/registry.version",
+        "Library/Application Support/Apfelkern/loginwindow")]
+    for d in ("System/Library/LaunchDaemons", "System/Library/LaunchAgents"):
+        dd = root / d
+        if dd.is_dir():
+            paths += sorted(p for p in dd.iterdir() if p.is_file())
+    for p in paths:
+        try:
+            b = p.read_bytes()
+        except OSError:
+            continue
+        h.update(p.relative_to(root).as_posix().encode("utf-8"))
+        h.update(b"\x00")
+        h.update(hashlib.sha256(b).digest())
+    return h.hexdigest()
+
+
+def latest_census(log_path: Path) -> dict | None:
+    """Last `ikernel-census: {...}` line of the kernel boot log."""
+    try:
+        lines = log_path.read_text(encoding="utf-8", errors="ignore").splitlines()
+    except OSError:
+        return None
+    for line in reversed(lines):
+        if line.startswith("ikernel-census: "):
+            try:
+                data = json.loads(line[len("ikernel-census: "):])
+            except json.JSONDecodeError:
+                return None
+            return data if isinstance(data, dict) else None
+    return None
+
+
+def ledger_missing_keys() -> set[tuple[str, str]]:
+    """(category, name) pairs of the kMissing entries in docs/sim-ledger.json."""
+    try:
+        data = json.loads((PROJECT / "docs" / "sim-ledger.json").read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return set()
+    return {(str(r.get("category", "")), str(r.get("name", "")))
+            for r in data.get("entries", [])
+            if isinstance(r, dict) and r.get("kind") == "missing"}
 
 def procs_matching(path_substr: str) -> int:
     return len(proc_exes_matching(path_substr))
@@ -279,6 +340,48 @@ def main() -> int:
         check("关闭后无残留 ikernel / gpu-host 进程", not left, "; ".join(left)[:160])
         if sz > 200_000:
             subprocess.run(["cp", str(shot), str(PROJECT / "docs" / "images" / "std-desktop.png")], check=False)
+
+        # C1/G semantic assertions on the prepared root (v00.13, Issue #9-b): 6 checks.
+        doc = launchd_cache(root)
+        jobs = doc.get("LaunchDaemons") if isinstance(doc.get("LaunchDaemons"), dict) else {}
+        labels = {str(j.get("Label", "")) for j in jobs.values() if isinstance(j, dict)}
+        check("launchd 集合断言：mobileassetd 在", "com.apple.mobileassetd" in labels, f"{len(labels)} jobs")
+        check("launchd 集合断言：wallpaper.export 不在", "com.apple.wallpaper.export" not in labels)
+        login = jobs.get("/System/Library/LaunchDaemons/com.apple.loginwindow.plist")
+        session = "/Library/Application Support/Apfelkern/loginwindow"
+        login_ok = isinstance(login, dict) and (
+            login.get("Program") == session
+            or (isinstance(login.get("ProgramArguments"), list) and login["ProgramArguments"][:1] == [session]))
+        check("launchd 集合断言：loginwindow 指向会话程序", bool(login_ok))
+        diag = jobs.get("/System/Library/LaunchAgents/com.apple.diagnostics_agent.plist")
+        diag_events = diag.get("LaunchEvents") if isinstance(diag, dict) else None
+        check("launchd 集合断言：diagnostics_agent 活动事件在",
+              isinstance(diag_events, dict) and bool(diag_events.get("com.apple.xpc.activity")))
+
+        hash1 = root_state_hash(root)
+        hashes = [hash1]
+        for boot in (2, 3):
+            p2 = subprocess.Popen(
+                [str(app_dir / "usr/bin/amd64-linmac26"), "--quit-after", "30"],
+                env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            try:
+                rc2 = p2.wait(timeout=60)
+            except subprocess.TimeoutExpired:
+                p2.kill(); rc2 = -1
+            time.sleep(1.0)
+            hashes.append(root_state_hash(root) if rc2 == 0 else "rc=%d" % rc2)
+        check("连续 3 次启停根哈希不变", hashes[0] == hashes[1] == hashes[2],
+              f"boot1={hashes[0][:12]} boot2={hashes[1][:12]} boot3={hashes[2][:12]}")
+
+        census = latest_census(data / "amd64-linmac26" / "logs" / "kernel-boot.log")
+        ledger = ledger_missing_keys()
+        missing_rows = census.get("missing", []) if isinstance(census, dict) else []
+        unaccounted = [r for r in missing_rows if not isinstance(r, dict)
+                       or (str(r.get("category", "")), str(r.get("name", ""))) not in ledger]
+        check("目标场景未入账 kMissing = 0（账本核对）",
+              census is not None and len(unaccounted) == 0,
+              f"census={'yes' if census else 'none'} missing={len(missing_rows)} unaccounted={len(unaccounted)} "
+              f"{unaccounted[:2]}")
     finally:
         clean_tree(live_dir)
 
