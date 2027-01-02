@@ -899,9 +899,10 @@ func intelCmd(args []string) error {
 	only := fl.String("only", "", "with -system: only the paths with this prefix")
 	root := fl.String("root", "", "make a root for ikernel in this directory, which must not exist")
 	registry := fl.String("registry", "", "write the registry, the identity and the storage classes of this Intel root again")
-	dock := fl.String("dock", "", "add the default Apps and Safari Dock tiles to this Intel root when missing and drop duplicate default tiles")
-	launchd := fl.String("launchd", "", "prune the launchd jobs of this Intel root again from launchd.plist.orig")
-	fix := fl.String("fix", "", "apply the macOS data fixes (loginwindow prefs, ABC input source, non-SecureToken user) to this Intel root")
+	dock := fl.String("dock", "", "transitional alias of -sync (old host call)")
+	launchd := fl.String("launchd", "", "transitional alias of -sync (old host call)")
+	fix := fl.String("fix", "", "transitional alias of -sync (old host call)")
+	syncRoot := fl.String("sync", "", "the host startup call: data fixes, registry check and one reconcile of the launchd root from launchd.plist.orig")
 	session := fl.String("session", "", "the session program (build/guest-session/apfelkern-session): with -root, or with -desktop")
 	desktop := fl.String("desktop", "", "install the session program in this Intel root")
 	cryptex := fl.String("cryptex", "", "unpack the files of a cryptex into this directory")
@@ -916,14 +917,18 @@ func intelCmd(args []string) error {
 		}
 		return applyStorageClasses(*registry)
 	}
+	if *syncRoot != "" && fl.NArg() == 0 {
+		return syncIntelRoot(*syncRoot)
+	}
+	// One transition version: the old per-step switches are aliases of -sync.
 	if *dock != "" && fl.NArg() == 0 {
-		return addDefaultDockTiles(*dock)
+		return syncIntelRoot(*dock)
 	}
 	if *launchd != "" && fl.NArg() == 0 {
-		return keepIntelJobs(*launchd)
+		return syncIntelRoot(*launchd)
 	}
 	if *fix != "" && fl.NArg() == 0 {
-		return fixIntelRoot(*fix)
+		return syncIntelRoot(*fix)
 	}
 	if *desktop != "" && fl.NArg() == 0 {
 		if *session == "" {

@@ -70,18 +70,12 @@ bool ensureAppComponents(const QString& root, const QString& installerPath, cons
   // dropped it), and the data-volume fixes that older roots lack (loginwindow preferences
   // file, ABC input source, non-SecureToken local user). All helpers preserve existing
   // content and are idempotent.
+  // Frozen reference host (C1 #5-b): the PySide6 host calls `fwprep intel -sync` once; the
+  // old per-step switches are kept as aliases of -sync for one transition version.
   if (!fwprepPath.isEmpty() && QFileInfo(fwprepPath).isExecutable()) {
-    QProcess fix;
-    fix.start(fwprepPath, {QStringLiteral("intel"), QStringLiteral("-fix"), root});
-    fix.waitForFinished(20000);
-    QProcess dock;
-    dock.start(fwprepPath, {QStringLiteral("intel"), QStringLiteral("-dock"), root});
-    dock.waitForFinished(20000);
-    if (!QFileInfo::exists(root + QStringLiteral("/System/Library/LaunchAgents/com.apple.AppSSOAgent.plist"))) {
-      QProcess ld;
-      ld.start(fwprepPath, {QStringLiteral("intel"), QStringLiteral("-launchd"), root});
-      ld.waitForFinished(60000);
-    }
+    QProcess sync;
+    sync.start(fwprepPath, {QStringLiteral("intel"), QStringLiteral("-sync"), root});
+    sync.waitForFinished(60000);
   }
   return true;
 }

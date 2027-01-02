@@ -140,11 +140,8 @@ def ensure_app_components(root: str, installer: str, fwprep: str) -> tuple[bool,
             return False, edition.tr("App cryptex 解包失败", "Unpacking the App cryptex failed")
     _seed_applications(root)
     if fwprep and os.access(fwprep, os.X_OK):
-        _run([fwprep, "intel", "-fix", root], 20)
-        _run([fwprep, "intel", "-dock", root], 20)
-        if not os.path.isfile(os.path.join(root, "System", "Library", "LaunchAgents",
-                                           "com.apple.AppSSOAgent.plist")):
-            _run([fwprep, "intel", "-launchd", root], 60)
+        # One startup call (C1 #5-b): data fixes, registry check and launchd reconcile.
+        _run([fwprep, "intel", "-sync", root], 60)
     return True, note
 
 
