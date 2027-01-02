@@ -1808,7 +1808,7 @@ func prepareMacOSData(root string) error {
 
 	// 6. Prune unavailable hardware/cloud Apple daemons and user LaunchAgents offline,
 	// install the desktop backdrop agent atomically, and seal System backing files.
-	if err := pruneMacLaunchd(root); err != nil {
+	if err := syncIntelRoot(root); err != nil {
 		return err
 	}
 	if err := installMacDesktopAgent(root); err != nil {
@@ -1906,7 +1906,7 @@ func repairMacOSData(root string) error {
 	_ = os.Remove(filepath.Join(root, "Library/LaunchDaemons/com.apple.postfixsetup.plist"))
 
 	if _, err := os.Stat(filepath.Join(root, "System/Library/xpc/launchd.plist")); err == nil {
-		if err := pruneMacLaunchd(root); err != nil {
+		if err := syncIntelRoot(root); err != nil {
 			return err
 		}
 		if err := installMacDesktopAgent(root); err != nil {
