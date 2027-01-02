@@ -17,7 +17,7 @@
 | `engine/gpu-bundle/` | 访客侧 Metal 插件 `reims-graphics.bundle`（随 DEB 安装到系统目录） | 否（发布件） |
 | `.gpu-work/src/`、`dl/` | GPU 栈上游源码与离线下载缓存（reims-vgpu / metal2vulkan），用于离线重建 `gpu-host` | 否（离线重建需要） |
 | `.gpu-work/symcache.py`、`symroot/` | 访客系统符号解析工具与符号库（排查 macOS 内部行为用） | 否（开发工具） |
-| `tests/` | 自动化验收脚本（`verify_release.py`、`check_hygiene.py`、L2 无固件验收 `l2_acceptance.py`、宿主纯 Python 单测 `test_host_py.py` 等）与验收报告 | 否 |
+| `tests/` | 自动化验收脚本（`verify_release.py`、`check_hygiene.py`、L2 无固件验收 `l2_acceptance.py`、宿主纯 Python 单测 `test_host_py.py`、仿真边界账本导出 `export_sim_ledger.py`、类登记号与单点适配例外台账 `class-registry.md` 等）与验收报告 | 否 |
 | `docs/` | 版本路线、发行说明、使用说明、兼容性矩阵、根因收口与契约化方案、工程意识与教训、Git 工作流规范、软件工程方向、界面截图 | 否 |
 | `scripts/` | 辅助脚本（如 `fetch_pkg.py`） | 否 |
 | `.packaging-work/` | 打包暂存目录 | 是（打包脚本自动重建，用完即清） |
